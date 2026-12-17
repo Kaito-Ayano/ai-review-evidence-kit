@@ -37,7 +37,7 @@
 - 想看全貌：打开 [`portfolio/README.md`](portfolio/README.md)，继续读“三张案例卡片”与“和财务 / 审计 / 数据分析岗位的关系”
 - 想直接用：打开 [`portfolio/04_可复现工作流_智能体版.yaml`](portfolio/04_可复现工作流_智能体版.yaml) 与 [`portfolio/06_数字团队角色卡与交接协议.yaml`](portfolio/06_数字团队角色卡与交接协议.yaml)
 - 想核对：打开 [`portfolio/evidence/evidence_manifest.csv`](portfolio/evidence/evidence_manifest.csv) 与 [`portfolio/evidence/hash_manifest.csv`](portfolio/evidence/hash_manifest.csv)
-- 想看博客版：打开 [`docs/index.html`](docs/index.html)（`docs/assets/` 需与它同级）
+- 想看博客版：打开 [在线展示页](https://kaito-ayano.github.io/ai-review-evidence-kit/) 或 [`docs/index.html`](docs/index.html)（`docs/assets/` 需与它同级）
 
 ## 仓库结构
 
