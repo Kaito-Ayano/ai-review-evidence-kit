@@ -1,0 +1,16 @@
+{
+  "n_chips": 323,
+  "patch_px": 256,
+  "study_area_km2": 968.39,
+  "study_area_total_km2": 1915.08,
+  "cloud_free_fraction": 0.5057,
+  "pre_water_km2": 33.69,
+  "pred_new_km2": 33.54,
+  "ndwi_new_km2": 28.3,
+  "pred_ratio_of_study_area": 0.0346,
+  "ndwi_ratio_of_study_area": 0.0292,
+  "pred_over_ndwi": 1.185,
+  "prob_mean_where_pred": 0.8438,
+  "sar_db_mean": -7.717,
+  "sar_db_sd": 3.994
+}

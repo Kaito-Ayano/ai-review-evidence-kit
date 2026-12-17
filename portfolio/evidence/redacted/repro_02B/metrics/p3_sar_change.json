@@ -1,0 +1,17 @@
+{
+  "vv_threshold_db": -15.0,
+  "ndwi_agreement_iou": 0.4096,
+  "common_valid_fraction": 1.0,
+  "pre_existing_water_km2": 72.1,
+  "post_water_km2": 83.9,
+  "new_inundation_km2": 10.0,
+  "receded_km2": 1.3,
+  "net_increase_km2": 11.8,
+  "study_area_km2": 1915.1,
+  "new_share_of_study_area": 0.0052,
+  "new_share_of_post_water": 0.1187,
+  "pre_db_median": -7.1,
+  "post_db_median": -7.41,
+  "pre_db_p05": -13.94,
+  "post_db_p05": -14.8
+}

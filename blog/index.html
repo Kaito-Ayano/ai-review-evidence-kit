@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="ai-review-evidence-kit：AI 复核工作流与证据留痕案例复盘 v1.1 的公开预览。">
+<title>AI 给了答案，谁来签字？——3 个真实案例，带走一套可复用的 AI 复核工作流</title>
+<style>
+/* ===== 设计变量：浅色 / 深色 ===== */
+:root{
+  --bg:#f7f6f3; --bg-card:#ffffff; --bg-soft:#f0efeb;
+  --text:#1f2328; --text-muted:#5b6168; --text-faint:#8a9097;
+  --border:#e3e1db; --border-strong:#d2cfc7;
+  --accent:#1f6f5c; --accent-soft:#e3f0ec; --accent-text:#155646;
+  --warn:#9a5b16; --warn-soft:#f8efe2;
+  --code-bg:#23272e; --code-text:#e8e6e1; --code-border:#343a42;
+  --quote-bg:#fbfaf7; --shadow:0 1px 3px rgba(31,35,40,.08),0 4px 14px rgba(31,35,40,.06);
+  --radius:14px; --radius-sm:10px;
+  --maxw:880px; --gap:20px;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","Noto Sans SC","PingFang SC",sans-serif;
+  --font-mono:Consolas,"JetBrains Mono","SFMono-Regular",Menlo,monospace;
+}
+[data-theme="dark"]{
+  --bg:#14171a; --bg-card:#1d2125; --bg-soft:#252a2f;
+  --text:#e6e8ea; --text-muted:#a7adb3; --text-faint:#767d84;
+  --border:#2d3339; --border-strong:#3a4148;
+  --accent:#5cbfa4; --accent-soft:#1e332d; --accent-text:#8fd8c4;
+  --warn:#d99a55; --warn-soft:#332718;
+  --code-bg:#0f1215; --code-text:#e2e4e6; --code-border:#2c3238;
+  --quote-bg:#1b2023; --shadow:0 1px 3px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:var(--font-sans); font-size:16px; line-height:1.78;
+  -webkit-font-smoothing:antialiased;
+}
+/* ===== 阅读进度条 ===== */
+#progress{position:fixed; top:0; left:0; height:3px; width:0; background:var(--accent); z-index:60;}
+/* ===== 顶部导航（sticky，不用 fixed） ===== */
+.site-header{
+  position:sticky; top:0; z-index:50; background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--border);
+}
+.site-header .bar{max-width:var(--maxw); margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;}
+.brand{font-weight:700; font-size:14px; letter-spacing:.02em; white-space:nowrap;}
+.brand small{color:var(--text-faint); font-weight:400; margin-left:8px;}
+nav.toc-nav{display:flex; gap:4px; flex-wrap:wrap; margin-left:auto;}
+nav.toc-nav a{color:var(--text-muted); text-decoration:none; font-size:13.5px; padding:6px 10px; border-radius:8px;}
+nav.toc-nav a:hover{background:var(--bg-soft); color:var(--text);}
+.theme-btn{border:1px solid var(--border-strong); background:var(--bg-card); color:var(--text); border-radius:10px; padding:6px 12px; font-size:13.5px; cursor:pointer; white-space:nowrap;}
+.theme-btn:hover{background:var(--bg-soft);}
+/* ===== 布局 ===== */
+main{max-width:var(--maxw); margin:0 auto; padding:0 20px;}
+section{padding:44px 0 8px; scroll-margin-top:76px;}
+h1{font-size:28px; line-height:1.4; margin:0 0 14px; letter-spacing:-.01em;}
+h2{font-size:21px; line-height:1.45; margin:8px 0 18px; padding-top:10px;}
+h2 .no{color:var(--accent); font-family:var(--font-mono); font-size:15px; margin-right:10px;}
+h3{font-size:16.5px; margin:26px 0 10px;}
+p{margin:12px 0;}
+a{color:var(--accent-text);}
+.muted{color:var(--text-muted);}
+.faint{color:var(--text-faint); font-size:13.5px;}
+/* ===== Hero ===== */
+.hero{padding:52px 0 20px;}
+.eyebrow{display:inline-block; font-size:13px; color:var(--accent-text); background:var(--accent-soft); border-radius:999px; padding:4px 12px; margin-bottom:18px;}
+.subtitle{font-size:17px; color:var(--text-muted); margin:0 0 18px;}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 20px;}
+.chip{font-size:12.5px; color:var(--text-muted); border:1px solid var(--border-strong); background:var(--bg-card); border-radius:999px; padding:5px 12px;}
+.hero-meta{display:flex; flex-wrap:wrap; gap:18px; font-size:13.5px; color:var(--text-faint); margin-top:20px;}
+.hero-meta span::before{content:"·"; margin-right:18px; color:var(--border-strong);}
+.hero-meta span:first-child::before{display:none;}
+/* ===== 摘要卡 / 案例卡 / 数据卡 ===== */
+.summary-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--gap); margin:22px 0;}
+.card{background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow);}
+.card h3{margin:0 0 8px; font-size:15.5px;}
+.card p{font-size:14px; color:var(--text-muted); margin:8px 0 0;}
+.tag{display:inline-block; font-size:12px; color:var(--text-faint); border:1px solid var(--border-strong); border-radius:8px; padding:1px 8px; margin-bottom:10px;}
+.data-strip{display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin:22px 0;}
+.data-cell{background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 10px; text-align:center;}
+.data-cell .num{font-size:19px; font-weight:700; color:var(--accent-text); font-variant-numeric:tabular-nums;}
+.data-cell .lab{font-size:12.5px; color:var(--text-muted); margin-top:4px;}
+/* ===== 页内目录 ===== */
+.page-toc{background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:20px 24px; margin:26px 0;}
+.page-toc h2{font-size:15px; margin:0 0 12px; color:var(--text-muted);}
+.page-toc ol{margin:0; padding-left:22px; columns:2;}
+.page-toc li{margin:6px 0;}
+.page-toc a{text-decoration:none; color:var(--text);}
+.page-toc a:hover{color:var(--accent-text);}
+/* ===== 引用卡 ===== */
+.quote{background:var(--quote-bg); border-left:3px solid var(--accent); border-radius:0 var(--radius-sm) var(--radius-sm) 0; padding:16px 20px; margin:20px 0;}
+.quote p{margin:0; font-size:15.5px;}
+.quote .src{display:block; margin-top:10px; font-size:12.5px; color:var(--text-faint);}
+/* ===== 表格 ===== */
+.table-wrap{overflow-x:auto; margin:18px 0; border:1px solid var(--border); border-radius:var(--radius-sm);}
+table{border-collapse:collapse; width:100%; font-size:14px; min-width:520px; background:var(--bg-card);}
+th,td{padding:10px 14px; text-align:left; border-top:1px solid var(--border); vertical-align:top;}
+th{color:var(--text-muted); font-weight:600; background:var(--bg-soft); white-space:nowrap;}
+tr:first-child td{border-top:none;}
+td .num, .num{font-variant-numeric:tabular-nums;}
+/* ===== 代码块 ===== */
+pre{background:var(--code-bg); color:var(--code-text); border:1px solid var(--code-border); border-radius:var(--radius-sm); padding:16px; overflow-x:auto; font-family:var(--font-mono); font-size:13px; line-height:1.7; margin:18px 0;}
+pre .cmt{color:#8b939c;}
+code{font-family:var(--font-mono); font-size:.92em;}
+p code,li code,td code{background:var(--bg-soft); border:1px solid var(--border); border-radius:6px; padding:1px 6px;}
+.code-cap{font-size:12.5px; color:var(--text-faint); margin:-8px 0 18px;}
+/* ===== 图片 ===== */
+figure{margin:24px 0;}
+figure img{max-width:100%; height:auto; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-card);}
+figcaption{font-size:13px; color:var(--text-muted); margin-top:10px;}
+figcaption .eid{font-family:var(--font-mono); font-size:12px; color:var(--text-faint);}
+.figure-pair{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+/* ===== 边界盒 ===== */
+.boundary{background:var(--warn-soft); border:1px solid color-mix(in srgb,var(--warn) 30%,var(--border)); border-radius:var(--radius-sm); padding:16px 20px; margin:20px 0;}
+.boundary h3{margin:0 0 8px; font-size:14.5px; color:var(--warn);}
+.boundary ul{margin:6px 0; padding-left:20px;}
+.boundary li{font-size:14px; color:var(--text-muted); margin:6px 0;}
+.callout{background:var(--accent-soft); border-radius:var(--radius-sm); padding:16px 20px; margin:20px 0;}
+.callout p{margin:4px 0; font-size:14.5px;}
+/* ===== 数据卡（02A 对照表旁） ===== */
+.result-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0;}
+.result-card{background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px;}
+.result-card .v{font-size:17px; font-weight:700; color:var(--accent-text); font-variant-numeric:tabular-nums;}
+.result-card .k{font-size:12.5px; color:var(--text-muted); margin-top:4px;}
+/* ===== 清单 ===== */
+ul,ol{padding-left:22px;}
+li{margin:7px 0;}
+.ref-list{font-size:14px; color:var(--text-muted);}
+.ref-list li{margin:10px 0;}
+.ref-list code{font-size:12px;}
+/* ===== 页脚 / 返回顶部 ===== */
+footer{border-top:1px solid var(--border); margin-top:56px; padding:28px 0 48px; color:var(--text-faint); font-size:13px;}
+#toTop{position:fixed; right:22px; bottom:26px; width:42px; height:42px; border-radius:50%; border:1px solid var(--border-strong); background:var(--bg-card); color:var(--text); cursor:pointer; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:opacity .2s; z-index:55; font-size:18px;}
+#toTop.show{opacity:1; pointer-events:auto;}
+/* ===== 响应式 ≤768px ===== */
+@media (max-width:768px){
+  h1{font-size:23px;} h2{font-size:18.5px;}
+  .summary-grid,.result-grid{grid-template-columns:1fr;}
+  .data-strip{grid-template-columns:repeat(3,1fr);}
+  .figure-pair{grid-template-columns:1fr;}
+  .page-toc ol{columns:1;}
+  nav.toc-nav{display:none;}
+  .site-header .bar{gap:10px;}
+  section{padding:32px 0 6px;}
+  .hero{padding:36px 0 12px;}
+  main{padding:0 16px;}
+}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="bar">
+    <div class="brand">复核留痕 · 公开复盘 <small>v1.1 / frozen / 2026-12-17</small></div>
+    <nav class="toc-nav" aria-label="页内目录">
+      <a href="#summary">摘要</a>
+      <a href="#case-01">案例 01</a>
+      <a href="#case-02a">案例 02A</a>
+      <a href="#case-02b">案例 02B</a>
+      <a href="#method">方法体系</a>
+      <a href="#evidence">证据与边界</a>
+      <a href="#conclusion">结论与延伸</a>
+    </nav>
+    <button class="theme-btn" id="themeToggle" type="button" aria-label="切换深浅色">深色</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ===== Hero ===== -->
+<section class="hero" id="top">
+  <span class="eyebrow">AI 复核工作流 · 证据留痕 · 3 个真实案例</span>
+  <h1>AI 给了答案，谁来签字？</h1>
+  <p class="subtitle">3 个真实案例，带走一套可复用的 AI 复核工作流</p>
+  <p class="muted">这份案例复盘不是“我会用 AI”的展示，而是一套把 AI 放进审核、复核和交付流程的实战方法：让 AI 提建议、找疑点、做草稿；让人回源、重算、签字。每一步都能回答：谁做的、依据什么、证据在哪、错了怎么退回。</p>
+  <div class="hero-meta">
+    <span>仓库名：`ai-review-evidence-kit`</span>
+    <span>v1.1 / frozen / 2026-12-17</span>
+    <span>本页为博客蒸馏预览，未对外发布</span>
+  </div>
+</section>
+
+<!-- ===== 摘要 ===== -->
+<section id="summary">
+  <h2><span class="no">00</span>这份材料讲了什么</h2>
+  <p class="muted">三组案例共用同一套方法：<strong>结论先行、证据留痕、执行与复核分离、对外动作人工审批、关键数字可复现</strong>。博客层只做蒸馏，不新增事实、不新增证据编号。</p>
+
+  <h3>读完你能直接拿走什么</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>你拿到的</th><th>内容</th><th>怎么用</th></tr></thead>
+      <tbody>
+        <tr><td>流程控制 YAML</td><td>24 个 `decision_id`、7 类角色权限、停止 / 升级条件、审批门、输出清单</td><td>作为智能体流程约束或工作流编排输入</td></tr>
+        <tr><td>人类版工作手册</td><td>6 步主流程 + 2 条场景分支 + 5 道防幻觉闸 + 复核 / 否决 / 审批 / 工单模板</td><td>人照着走的复核步骤</td></tr>
+        <tr><td>角色卡与交接协议</td><td>谁执行、谁复核、谁审批；交接缺 `objective` 或 `evidence_id` 不放行</td><td>分工与留痕</td></tr>
+        <tr><td>Claim 回源模板</td><td>来源分级、Claim 表、双源核验、反方审稿、人工签批</td><td>行研 / 研究结论复核</td></tr>
+        <tr><td>可核对脱敏证据包</td><td>28 条 `evidence_id`、239 行文件哈希、脱敏截图与复跑记录，可随机抽查</td><td>对外结论可回源</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="faint"><strong>最短路径</strong>：把流程 YAML 作为约束交给智能体；用角色卡分配角色；要求每次输出带 `decision_id`、`evidence_id`、`approval_required`；没有 `evidence_id` 的结论只能停在“待核”，对外发布 / 发送 / 提交必须人工签批。</p>
+
+  <div class="boundary">
+    <h3>适用 / 不适用与贡献边界（摘要）</h3>
+    <ul>
+      <li><strong>适用</strong>：需要把 AI 放进上线验收、审核复核、数据分析、论文或行研结论，并且必须留证据、分责任的任务。</li>
+      <li><strong>不适用</strong>：需要 AI 自动修改生产数据、自动对外发送，或没有原始材料、无人签批的任务；流程规范与模板不是可执行插件或企业级治理平台。</li>
+      <li>这是方法包，不是软件产品：输出可复用的流程、决策表、角色卡、交接协议与证据模板；不含可运行插件、模型权重或企业级治理平台。</li>
+      <li>复现口径：9/9、13/13 为包内自检与作者侧复核，不覆盖 PNG/PDF 图表生成链；隐私材料按设计不公开、已闭环；公开包不承诺第三方仅凭公开包端到端重跑。</li>
+    </ul>
+  </div>
+
+  <div class="summary-grid">
+    <div class="card">
+      <span class="tag">案例 01 · LedgerLens AgentOps</span>
+      <h3>用户侧报障、对照与证据定界：四重对照 + 最小恢复验证</h3>
+      <p>控制台配置页 / Agent 列表页在 Edge 普通窗口白屏，Chrome 同账号正常；另一网络出口复测结果一致；账号只有 1 个 Agent，CSS 请求 HTTP 200、`content-disposition: attachment`、`x-cache-status: HIT`、`age: 376887`。用户侧四重对照把范围缩到本地缓存坏副本；执行只清“缓存的图像和文件”的最小恢复验证，工单记录闭环。清缓存恢复后，06:52:28 LedgerLens V8 发布（发布时刻来自项目发布记录，公开包未单独附发布后台截图；07:16 工单确认发布成功）。平台根因修复与运维由平台负责，不在本案例范围内；工单闭环不等于后台发布动作被独立证明。</p>
+    </div>
+    <div class="card">
+      <span class="tag">案例 02A · 数学周报数模论文</span>
+      <h3>人工否决：回到代码与产物重算（复盘整理）</h3>
+      <p>AI 负责提疑点、模拟审稿、辅助核对与排版，不改数据、不下最终结论。人工回源对照为复盘整理：原始 AI 输出、模型 / 提示词版本与查看时间未随包，不能独立复现。作者对着代码、输入和产物重算，把 AI 推荐值改回产物 JSON 口径；净收益现值按八年期口径重算并留差额。全国一等奖；证书公开脱敏版，原图与编号不公开，为展示性佐证；论文由作者独立完成，著作权归作者本人，导师仅挂名，无需导师或学校授权。</p>
+    </div>
+    <div class="card">
+      <span class="tag">案例 02B · APMCM 数模论文 · 赛前自查留痕</span>
+      <h3>模拟评审：说清它是什么、不是什么</h3>
+      <p>本案例为赛前自查留痕，非交付验收记录。模拟正式同行评审——两阶段、22 个评审席位 + 1 名处理编辑（A1 兼任）、P0/P1/P2 分级清单，模拟正式同行评审的流程与形式；合并出 7 条 P0、23 条 P1、12 条 P2；P0-7 已在提交版关闭，P0-1～6 仍按原文有效。结论作为赛前自查依据，不冒充官方评审结论或录用依据；评审者为模拟角色、不排除同源偏见；已参赛，结果待定。</p>
+    </div>
+  </div>
+
+  <div class="data-strip">
+    <div class="data-cell"><div class="num">155</div><div class="lab">02A 复现包脱敏文件</div></div>
+    <div class="data-cell"><div class="num">45</div><div class="lab">02B 支撑包脱敏文件</div></div>
+    <div class="data-cell"><div class="num">9/9</div><div class="lab">02A 脚本链（作者侧记录）</div></div>
+    <div class="data-cell"><div class="num">13/13</div><div class="lab">02A 产物对账（不含图表生成链）</div></div>
+    <div class="data-cell"><div class="num">7</div><div class="lab">02B 模拟评审 P0</div></div>
+    <div class="data-cell"><div class="num">1e-9</div><div class="lab">JSON 数值容差</div></div>
+  </div>
+
+  <nav class="page-toc" aria-label="文章目录">
+    <h2>目录</h2>
+    <ol>
+      <li><a href="#case-01">案例 01：Edge 白屏，最后是本地缓存坏副本</a></li>
+      <li><a href="#case-02a">案例 02A：AI 推荐值被人工回源对照并重算</a></li>
+      <li><a href="#case-02b">案例 02B：22 个评审席位的边界</a></li>
+      <li><a href="#method">方法体系：六步主流程 + 两道分支 + 审批门</a></li>
+      <li><a href="#evidence">证据链、哈希口径与匿名化边界</a></li>
+      <li><a href="#conclusion">结论、能力边界与延伸阅读</a></li>
+    </ol>
+  </nav>
+</section>
+
+<!-- ===== 案例 01 ===== -->
+<section id="case-01">
+  <h2><span class="no">01</span>Edge 白屏：用户侧报障、对照与证据定界</h2>
+  <p>2026-12-15 晚，千帆 AppBuilder 控制台应用配置页在 Edge 普通窗口打开时白屏，页面报 CSS chunk 加载失败；刷新后 chunk 编号在两个值之间变化。账号只有 1 个 Agent（公开版 01 工单记录口径）。请求返回 HTTP 200，`content-type: text/css; charset=utf-8`，但带 `content-disposition: attachment`、`x-cache-status: HIT`、`age: 376887`。当时已发布的 v7 线上对话正常，Chrome 同账号也正常。</p>
+
+  <figure>
+    <img src="assets/case01_edge_white_screen.png" alt="Edge 普通窗口中控制台配置页白屏，页面提示 CSS chunk 加载失败（脱敏截图）" width="2048" height="1002">
+    <figcaption>现象侧：Edge 普通窗口白屏。<span class="eid">证据 E01-01（脱敏截图，已裁掉地址栏与标识信息）</span></figcaption>
+  </figure>
+
+  <figure class="figure-pair">
+    <figure>
+      <img src="assets/case01_chrome_normal.png" alt="同一账号下 Chrome 浏览器中已发布应用的线上入口正常显示（脱敏截图）" width="2560" height="1240">
+      <figcaption>对照侧：Chrome 同账号正常。<span class="eid">证据 E01-02</span></figcaption>
+    </figure>
+    <figure>
+      <div class="callout" style="height:100%;">
+        <p><strong>对照实验怎么缩范围</strong></p>
+        <p class="muted" style="font-size:14px;">Chrome 正常 → 排除账号、权限与源站整体不可用；另一网络出口结果一致 → 排除本地网络；清缓存后恢复 → 范围缩到本地缓存坏副本。</p>
+      </div>
+    </figure>
+  </figure>
+
+  <h3>定界矩阵：每个变量都留结果和停止条件</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>变量</th><th>结果</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>Edge 普通窗口（配置页 / Agent 列表页）</td><td>白屏 + CSS chunk 加载失败</td><td>故障只在 Edge 普通窗口复现</td></tr>
+        <tr><td>Chrome（同账号，同一 Agent 的列表页 / 配置页）</td><td>正常</td><td>排除账号、权限与源站整体不可用</td></tr>
+        <tr><td>账号与 Agent 范围</td><td>账号只有 1 个 Agent（公开版 01 工单记录口径）</td><td>排除多 Agent 配置差异</td></tr>
+        <tr><td>另一网络出口（另一台云主机）</td><td>结果一致</td><td>排除本地网络（工单文字口径，公开包无 HAR 原始抓包）</td></tr>
+        <tr><td>Edge 无痕窗口</td><td>公开分享页正常</td><td>确认已发布 v7 线上入口正常；该截图不是控制台配置页</td></tr>
+        <tr><td>只清 Edge “缓存的图像和文件”</td><td>配置页与 Agent 列表页恢复；Chrome 正常</td><td>最小恢复动作生效，问题指向本地缓存坏副本</td></tr>
+        <tr><td>CSS 响应头</td><td>HTTP 200；`content-disposition: attachment`；`x-cache-status: HIT`；`age: 376887`</td><td>响应体存在，不是 404 / 500；单凭响应头不能定因，需结合对照与恢复结果</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <p><strong>这个案例留下的三件套</strong>：<strong>对照</strong>——同账号跨浏览器（Chrome / Edge）、无痕窗口、另一网络出口四重对照缩范围；<strong>最小动作</strong>——只清“缓存的图像和文件”，不动 Cookie / 历史 / 配置；<strong>留痕</strong>——对照、动作、结果与工单记录形成证据链并闭环。平台根因修复与运维由平台负责，不在本案例范围内；本文只记录用户侧可复核的报障与恢复过程。</p>
+  </div>
+
+  <p>脱敏后的响应头摘录（URL、appId、assistantId 未放原始抓包）：</p>
+  <pre><span class="cmt"># 脱敏响应头摘录，对应证据 E01-04 / E01-06</span>
+HTTP/1.1 200
+content-type: text/css; charset=utf-8
+content-disposition: attachment; filename="&lt;已脱敏&gt;.css"
+x-cache-status: HIT
+age: 376887</pre>
+  <p class="code-cap">注：公开版保留静态资源路径 / chunk 名用于报错追溯，不含账号 / 应用标识；博客层不复制 URL、appId、assistantId 与 chunk 哈希。</p>
+
+  <div class="quote">
+    <p>“您好，经确认：您 Edge 浏览器之前存的是 12-11 之后取到的坏副本，清掉后重新命中了 CDN 边缘上更早的干净版本，所以能打开。”</p>
+    <span class="src">工单 06:47:13 工程师口径，脱敏后引用；公开包没有平台内网日志。证据 E01-15。</span>
+  </div>
+
+  <p>恢复动作是最小的：Edge 设置里只清“缓存的图像和文件”（所有时间），没清 Cookie、历史记录和密码，也没改代码、改配置。清缓存恢复后，06:52:28 LedgerLens V8 发布（发布时刻来自项目发布记录，公开包未单独附发布后台截图；07:16 工单确认发布成功）。V8 已发布；试用 / 仓库 / 指标页见文末，本文不展开性能，也不写恢复与发布的因果。工单关闭，评价“满意”。</p>
+
+  <div class="boundary">
+    <h3>这条案例的边界（按公开事实记录）</h3>
+    <ul>
+      <li>这里的作者是<strong>报障用户</strong>，不是平台运维；“用户侧报障、对照与证据定界”指在用户侧用四重对照把问题范围缩到本地缓存坏副本，不是定位平台根因，也不是提交故障码。</li>
+      <li>平台工程师据用户侧对照、最小恢复验证与工单记录确认本地坏副本命中；坏副本成因、平台缓存 / CDN 刷新机制、平台根因修复与运维由平台负责，不在本案例范围内。</li>
+      <li>平台根因修复与运维由平台负责，不在本案例范围内；本文只记录用户侧可复核的报障与恢复过程。恢复与 V8 发布不写成因果；公开包未单独附发布后台截图，工单闭环不等于后台发布动作被独立证明。</li>
+      <li>跨网络出口对照来自工单文字描述，公开包没有第二网络出口的独立抓包。</li>
+      <li>案例 01 与岗位的关系是<strong>控制动作迁移</strong>，不是岗位实绩，也无独立工程资产证明。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 案例 02A ===== -->
+<section id="case-02a">
+  <h2><span class="no">02A</span>人工否决：不是让 AI 再解释一遍，而是回到代码与数据</h2>
+  <p>这项工作里，AI 用于模拟审稿、数据治理疑点、文献核验和排版辅助；作者对着代码、输入和产物重新算。真正把数字改回去的，是人。</p>
+
+  <div class="quote">
+    <p>AI 在这项工作里负责提疑点、模拟审稿、辅助核对与排版，不负责改数据，也不负责下最终结论。</p>
+    <span class="src">公开版 02A 结论先行；边界：AI 不得生成原始数据、修改结果、补造脚本输出，所有数字必须能回源到输入、代码或产物。</span>
+  </div>
+
+  <h3>AI 建议 → 人工回源 → 最终值</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>条目</th><th>AI 建议 / 复核前值</th><th>人工回源动作</th><th>最终值（以产物 JSON 为准）</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>推荐方案</td>
+          <td><span class="num">3547.1 万元 / 96.03%</span></td>
+          <td>对着代码、输入与产物重新计算；人工否决 AI 推荐值；以随包产物 `q3_fix.json` 为准</td>
+          <td>经济成本 <span class="num">3372.49 万元</span>；覆盖率 <span class="num">94.61%</span></td>
+        </tr>
+        <tr>
+          <td>净收益现值（八年期口径）</td>
+          <td>原值无法复现</td>
+          <td>按 `q4.py` 八年期口径重算，核对 R1 与 R2 差额；以随包产物 `q4_8y.json` 为准</td>
+          <td>R1 <span class="num">13157.86 万元</span>；R2 <span class="num">12340.77 万元</span>；差额 <span class="num">817.09 万元</span>（R1 − R2）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="result-grid">
+    <div class="result-card"><div class="v">3372.49 万元 · 94.61%</div><div class="k">推荐方案：经济成本 / 覆盖率（q3_fix.json）</div></div>
+    <div class="result-card"><div class="v">13157.86 万元</div><div class="k">方案 R1 净现值（q4_8y.json）</div></div>
+    <div class="result-card"><div class="v">12340.77 万元</div><div class="k">方案 R2 净现值（q4_8y.json）</div></div>
+    <div class="result-card"><div class="v">817.09 万元</div><div class="k">R1 − R2 差额</div></div>
+  </div>
+
+  <figure>
+    <img src="assets/case02a_topsis.png" alt="02A 产物图：TOPSIS 权重与贴近度排序结果，分组配色，无身份信息" width="2245" height="1243">
+    <figcaption>02A 产物图：TOPSIS 排序结果（来自公开版复现包 C3 图表产物；文件名、哈希与 evidence 编号以 `evidence_manifest.csv`、`hash_manifest.csv` 为准）。</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/award_certificate_02A.png" alt="02A 全国一等奖证书脱敏版：学校、姓名与编号已打码" width="1123" height="797">
+    <figcaption>全国一等奖证书·脱敏版（学校 / 姓名 / 编号打码）；原图与编号不公开，为展示性佐证。</figcaption>
+  </figure>
+
+  <h3>可复现口径：能回源的才进结论</h3>
+  <ul>
+    <li>数据包 <strong>155 个文件</strong>，全部进入脱敏后的 `evidence/redacted/repro_02A/`。</li>
+    <li><strong>复现＝产物可回源＋包内自检记录可核对</strong>：不含第三方环境端到端重跑；13/13 对账不覆盖 PNG/PDF 图表生成链，PDF 仅核对页数与嵌入字体。</li>
+    <li><strong>9/9 脚本链</strong>、<strong>13/13 产物一致</strong>来自包内自检报告（记录日期 2026-11-27）；2026-12-17 隔离副本复核重跑通过，属作者侧记录，脚本与日志受控留存。</li>
+    <li>JSON 数值容差 <strong>1e-9</strong>；超出容差不算一致，不做人工凑数。固定随机种子 <strong>42</strong> 仅用于 `q3_nsga`（NSGA-II 启发式输出），其余链路由确定性脚本生成。</li>
+    <li>包内未提供依赖锁文件；不同环境版本漂移以包内自检记录与产物 JSON 为准。提交版结果值已对齐产物；45 张 PNG 与论文手稿 PDF 内嵌图 OCR、180 个公开文本开放集反扫，均无确认敏感残留。</li>
+  </ul>
+
+  <div class="boundary">
+    <h3>这条案例的边界</h3>
+    <ul>
+      <li>人工回源对照为<strong>复盘整理</strong>：原始 AI 输出、模型 / 提示词版本与查看时间未随包，不能独立复现；被否值在产物 JSON 无对应字段；错误归因与防回归检查未在 02A 执行，未升格为同期复核记录。</li>
+      <li>已完赛；<strong>全国一等奖</strong>，证书公开脱敏版（学校 / 姓名 / 编号打码），原图与编号不公开，为展示性佐证；论文由作者独立完成，著作权归作者本人，导师仅挂名，无需导师或学校授权；9/9、13/13 为作者侧记录。</li>
+      <li>本案例没有多智能体通信日志和角色契约，不声称建成完整数字团队；AI 仅作为复核与辅助工具，最终结论由人工负责。</li>
+      <li>包内 `MANIFEST.txt` 是脱敏前原始包的哈希清单，仅作历史记录，不能用于校验脱敏副本；脱敏副本以 `hash_manifest.csv` 为准。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 案例 02B ===== -->
+<section id="case-02b">
+  <h2><span class="no">02B</span>22 个评审席位：赛前自查留痕，先划清“是什么、不是什么”</h2>
+  <p>2026 APMCM（亚太地区大学生数学建模竞赛）参赛论文围绕双时相光学—SAR 洪水淹没制图，包含面积偏差校准、强度分级、横州迁移和基于暴露度的疏散规划。本案例为<strong>赛前自查留痕，非交付验收记录</strong>。<strong>模拟正式同行评审</strong>——两阶段、22 个评审席位 + 1 名处理编辑（A1 兼任）、P0/P1/P2 分级清单，模拟正式同行评审的流程与形式；阶段为模拟外审 → 外审结论 → 同行评审 → 元评审，合并出 <strong>7 条 P0、23 条 P1、12 条 P2</strong>。按模拟审稿报告口径，P0-7（AI 使用声明）已在提交版关闭，P0-1 至 P0-6 仍按原文有效。结论作为赛前自查依据，不冒充官方评审结论或录用依据；评审者为模拟角色、不排除同源偏见。</p>
+
+  <div class="summary-grid">
+    <div class="card">
+      <h3>它是什么</h3>
+      <p>模拟正式同行评审的流程与形式：22 个评审席位——外审 A/B 组 8 人（4+4），同行评审 C/D 组 14 人（7+7）；报告口径为“22 名评审 + 1 名处理编辑”，处理编辑由外审 A1 兼任，不另计为第 23 个独立模型实例。</p>
+    </div>
+    <div class="card">
+      <h3>它不是什么</h3>
+      <p>不是 22 个独立模型实例，不是期刊或会议的正式审稿系统；模拟正式同行评审的流程与形式，评审者本身是模拟角色，共享同一批论文与材料，意见不能当作独立外部验证；不排除同源偏见；汇总口径无角色级底稿可复算，包内无 22 份独立原始评审输出可供逐条对账。P0/P1/P2 是模拟评审分级，不是官方评审结论。</p>
+    </div>
+    <div class="card">
+      <h3>当前状态</h3>
+      <p>已参赛，结果待定，不写成获奖。支撑包 45 个脱敏文件；归档核对不等于端到端重跑，默认参数加载与第三方环境复现未承诺。AI 工具用于翻译、润色、排版、配色、模拟评审和档案核对，术语与结论由人工确认。</p>
+    </div>
+  </div>
+
+  <details class="seat-detail">
+    <summary>22 个评审席位逐席说明（依据 E02B-03 §6.1；评审者均为模拟角色）</summary>
+    <div class="table-wrap">
+      <table>
+<thead><tr><th>编号</th><th>标准</th><th>模拟席位</th><th>职责边界（公开版 E02B-03 §6.1 口径）</th></tr></thead>
+        <tbody>
+<tr><td>A1</td><td>外审标准</td><td>处理编辑（遥感—水文—灾害）兼学术秘书</td><td>通读全稿、组织 A 组质询、起草决定信；不单独评“数据层”；兼任处理编辑，不另计第 23 个独立模型实例</td></tr>
+<tr><td>A2</td><td>外审标准</td><td>统计与因果推断方法学家</td><td>只评估计与检验，不评代码与排版</td></tr>
+<tr><td>A3</td><td>外审标准</td><td>遥感与洪涝灾害科学家</td><td>只评数据与精度，不评公式推导</td></tr>
+<tr><td>A4</td><td>外审标准</td><td>数据与代码编辑</td><td>只评复现与归档，不评科学结论</td></tr>
+<tr><td>B1</td><td>外审标准</td><td>学术委员会首席科学秘书</td><td>组织 B 组质询、给作者问题清单</td></tr>
+<tr><td>B2</td><td>外审标准</td><td>地理信息与遥感专家</td><td>空间统计、尺度与分辨率</td></tr>
+<tr><td>B3</td><td>外审标准</td><td>数学建模与优化专家</td><td>只评 §9 模型与 Table 14–16</td></tr>
+<tr><td>B4</td><td>外审标准</td><td>规范与学位论文审查（нормоконтроль）</td><td>只评要件、著录、体例；不作科学定级</td></tr>
+<tr><td>C1</td><td>国际期刊标准（SCI/EI）</td><td>经济学家（计量 / 统计）+ AI 审计 + CISA + PMP</td><td>复刻量化流程 + 治理视角</td></tr>
+<tr><td>C2</td><td>国际期刊标准（SCI/EI）</td><td>数据分析工程师 / 技术负责人</td><td>数据血缘与可运行性</td></tr>
+<tr><td>C3</td><td>国际期刊标准（SCI/EI）</td><td>架构师（Java 逆向 / 数据治理 / 合规）</td><td>产物反推实现 + 许可合规</td></tr>
+<tr><td>C4</td><td>国际期刊标准（SCI/EI）</td><td>数据与算法研究员</td><td>算法是否按所写被训练 + 复现</td></tr>
+<tr><td>C5</td><td>国际期刊标准（SCI/EI）</td><td>终稿责任编辑（SCI/EI + 气象 / 环境）</td><td>能否付印 + 气象环境表述</td></tr>
+<tr><td>C6</td><td>国际期刊标准（SCI/EI）</td><td>元评审专家（数学 / 物理 / 环境）</td><td>跨学科可检验性 + 系统性偏差</td></tr>
+<tr><td>C7</td><td>国际期刊标准（SCI/EI）</td><td>纯数学家</td><td>只问“有没有被证明”</td></tr>
+<tr><td>D1</td><td>俄式标准（ВАК/ГОСТ）</td><td>同 C1 角色</td><td>复刻量化流程 + 治理视角；判据换成 ВАК/ГОСТ 与答辩逻辑；原文未逐席细化，不另造 D 组独有职责</td></tr>
+<tr><td>D2</td><td>俄式标准（ВАК/ГОСТ）</td><td>同 C2 角色</td><td>数据血缘与可运行性；判据换成 ВАК/ГОСТ 与答辩逻辑；原文未逐席细化，不另造 D 组独有职责</td></tr>
+<tr><td>D3</td><td>俄式标准（ВАК/ГОСТ）</td><td>同 C3 角色</td><td>产物反推实现 + 许可合规；判据换成 ВАК/ГОСТ 与答辩逻辑；原文未逐席细化，不另造 D 组独有职责</td></tr>
+<tr><td>D4</td><td>俄式标准（ВАК/ГОСТ）</td><td>同 C4 角色</td><td>算法是否按所写被训练 + 复现；判据换成 ВАК/ГОСТ 与答辩逻辑；原文未逐席细化，不另造 D 组独有职责</td></tr>
+<tr><td>D5</td><td>俄式标准（ВАК/ГОСТ）</td><td>同 C5 角色</td><td>能否付印 + 气象环境表述；判据换成 ВАК/ГОСТ 与答辩逻辑；原文未逐席细化，不另造 D 组独有职责</td></tr>
+<tr><td>D6</td><td>俄式标准（ВАК/ГОСТ）</td><td>同 C6 角色</td><td>跨学科可检验性 + 系统性偏差；判据换成 ВАК/ГОСТ 与答辩逻辑；原文未逐席细化，不另造 D 组独有职责</td></tr>
+<tr><td>D7</td><td>俄式标准（ВАК/ГОСТ）</td><td>同 C7 角色</td><td>只问“有没有被证明”；判据换成 ВАК/ГОСТ 与答辩逻辑；原文未逐席细化，不另造 D 组独有职责</td></tr>
+        </tbody>
+      </table>
+    </div>
+<p class="faint">同行评审 14 席分两套标准：C1–C7 为国际期刊标准（SCI/EI），D1–D7 为俄式标准（ВАК/ГОСТ），7 个角色一一对应，不是重复计数、不混写。表内职责边界来自公开版 E02B-03 脱敏副本，不代表这些角色是独立模型实例或外部真实评审人。</p>
+  </details>
+
+  <h3>P0-1～P0-7 清单与处置状态（依据 E02B-03 脱敏副本）</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>编号</th><th>模拟评审记录的问题</th><th>当前处置状态</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>P0-1 横州环节缺独立验证</td>
+          <td>`-15.0 dB` 阈值与 `0.55 IoU` 使用同一派生掩膜 / 同一晴空窗口，属样本内一致性；`10.0 km²` 单点进入下游，`n=39` 层比率 CI 约 `[11.9, 26.1]`。</td>
+          <td>提交版仍按原文有效；公开归档未补独立验证、区间估计或上游单点值修正，不声称已关闭。</td>
+        </tr>
+        <tr>
+          <td>P0-2 §5.1 关键标量与结论不可复现</td>
+          <td>`MAE_fail` 把 signed bias 差当作 MAE；“98% 由单标量解释”随面积口径从 `86.1 m²` 换到 `75.02 m²` 降至约 `85%`；break-even `ε=0.17` 与 `calibrate3_levelshift.py` 不在包内。</td>
+          <td>提交版仍按原文有效；公开归档未复现该标量与脚本链，不声称已关闭。</td>
+        </tr>
+        <tr>
+          <td>P0-3 归档不能端到端重跑</td>
+          <td>45 文件、`.npz` 数量 0；概率掩码、`test_masks.npz`、`features_audit.csv` 等未在公开归档保留；附录 B 12 模块中 8 个不在包内；`code/unet.py` base 32 与权重 base 24 不是同一网络。</td>
+          <td>提交版仍按原文有效；公开包只记录归档核对与代码 / 文件不一致。2026-12-17 作者侧受控隔离复跑完成 249 片 / 747 文件、权重 SHA256 一致、逐片与聚合指标最大绝对差 0；该复跑属作者侧受控复核，不改变公开归档不能被第三方独立端到端重跑的结论，P0-3 对公开归档仍成立。原始影像含个人信息，原始标签、缓存、掩码与预处理配置按隐私设计不公开；公开包提供受控复跑摘要与脱敏证据，此项已闭环、不待补材料。</td>
+        </tr>
+        <tr>
+          <td>P0-4 §9 优化模型与 Table 16 未闭合</td>
+          <td>正文 λ=0.25，`p5_opt.py:78` 步行权重仍为 `10⁻³`；候选点缓冲带、整数 / 连续变量、容量约束、约束矩阵单模性与解唯一性存在争议；Table 16 served+unserved 恒为 1,000，官方几何只有 195 格 / 185 需求格。</td>
+          <td>提交版仍按原文有效；公开归档未重跑优化模型或 Table 16 对账，不声称已关闭。</td>
+        </tr>
+        <tr>
+          <td>P0-5 跨足迹相除与硬编码倍数</td>
+          <td>`33.5 km²` 与 `10.0 km²` 跨足迹相除，且 `33.5` 为硬编码；`3.36×` 是可被第三方代码直接证伪的倍数。</td>
+          <td>提交版仍按原文有效；公开归档未修改代码或正文复算该倍数，不声称已关闭。</td>
+        </tr>
+        <tr>
+          <td>P0-6 暴露人口与尺度错配</td>
+          <td>暴露人口与建成区尺度错配，且无人数区间；上游 P0-1 单点值未修好前，本项输入本身是单点值。</td>
+          <td>提交版仍按原文有效；公开归档未补人数区间或尺度重算，不声称已关闭。</td>
+        </tr>
+        <tr>
+          <td>P0-7 提交材料形式要件</td>
+          <td>全稿缺 AI 使用声明。</td>
+          <td>已在提交版关闭：References 之后加入 AI Tool Usage Statement 与 AI 工具文献 `[19]–[21]`，正文仍 23 页、总 51 页；见 E02B-03 提交版状态注。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="faint">权重前置口径：base=24、depth=4、state_dict 118 张量、4,368,505 可训练参数；`calibrate/evaluate` 默认 base=32 与权重不一致为已知 P0-3。IoU 是预测掩膜与真值掩膜的交并比。P0-1～P0-6 的公开记录只用于展示“AI 提疑点 → 人工回源 → 记录处理状态”的流程，不表示这些 P0 在提交版中已经修复；P0-7 的关闭状态以提交版材料为准。</p>
+
+  <figure>
+    <img src="assets/case02b_training_curves.png" alt="02B 产物图：模型训练曲线，纵轴为训练指标，横轴为训练进程，无身份信息" width="1794" height="654">
+    <figcaption>02B 产物图：训练曲线（来自公开版复现包 `repro_02B/figures`；文件名与哈希以证据清单为准）。</figcaption>
+  </figure>
+
+  <div class="boundary">
+    <h3>这条案例的边界</h3>
+    <ul>
+      <li>已参赛、结果待定；不得写成获奖，也不构成期刊 / 会议录用依据。模拟评审结论为赛前自查依据，不冒充官方评审结论或录用依据。论文由作者独立完成，著作权归作者本人；导师仅挂名，无需导师或学校授权；公开包不披露学校、队号、姓名。</li>
+      <li>第三方数据署名与官方条款核对见证据节《数据来源与署名（最新条款以官方为准）》；本节不替代许可合规结论，也不替代专业法律意见。仓库根 LICENSE 采用 Source-Available 非商业许可 1.0；NOTICE 与第三方数据条款仍以官方为准；AI 辅助部分与作者原创内容按该 LICENSE 与页脚短句处理，第三方数据与组件不在本作品许可授权范围内。</li>
+      <li>作者侧受控隔离复跑：测试划分 249 片，隔离复制测试文件 747 个；公开权重与原始研究目录权重 SHA256 一致；CPU 22.21 秒复跑 747 条预测；逐片 tp/fp/fn/iou/precision/recall/abs_err_px/pred_px/true_px 与聚合 raw/raw_clean/water_clean 最大绝对差均为 0。原始影像含个人信息，原始标签、缓存、掩码（`test_masks.npz`）与预处理配置按隐私设计不公开；公开包提供作者侧受控复跑摘要与脱敏证据，此项已闭环、不待补材料；该复跑属作者侧受控复核，第三方不能仅凭公开包独立端到端重跑。</li>
+      <li>附录模块与本地依赖的归档差异按 P0 清单记录；博客不把隐私设计不公开的材料暗示为可获取，也不承诺外部一键复跑。</li>
+      <li>22 个评审席位的评分、共识与 P0/P1/P2 分级来自作者侧汇总报告；评审者为模拟角色，不排除同源偏见；包内无 22 份独立原始评审输出可供逐条对账。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 方法体系 ===== -->
+<section id="method">
+  <h2><span class="no">03</span>方法体系：六步主流程，两道分支，审批门在后</h2>
+  <p>三个案例抽出来的共同骨架，对应公开版 `03_可复现工作流_人类版.md`（主流程 + 两条场景分支 + 决策表）；`04_可复现工作流_智能体版.yaml` 是机器可读配套件，与人类版共用 `decision_id`。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>步骤</th><th>必须回答的问题</th><th>通过标准</th><th>失败怎么处理</th></tr></thead>
+      <tbody>
+        <tr><td>1 立项与边界</td><td>解决什么、不解决什么、谁签批</td><td>目标一句话说清；不做什么至少 1 条；签批人明确</td><td>目标不清或没人签批，不开工</td></tr>
+        <tr><td>2 冻结输入</td><td>用了哪些材料、哪个版本、什么口径</td><td>每份关键输入有编号；关键数字口径唯一</td><td>来源不明或有冲突，标“待核”，不进入结论</td></tr>
+        <tr><td>3 执行与留痕</td><td>人做了什么、AI 做了什么、用了什么工具</td><td>关键步骤有截图 / 日志 / 输出；AI 使用可说明</td><td>工具失败或权限不足，记录并升级</td></tr>
+        <tr><td>4 独立复核</td><td>谁复核、怎么回源、差异在哪</td><td>关键数字 100% 回源；脚本和产物一致；复核人不是执行人</td><td>不一致就退回步骤 3，不口头放行</td></tr>
+        <tr><td>5 人工审批与对外动作</td><td>谁批准了对外动作</td><td>有审批人、时间、结果；未审批不得发布 / 关单 / 评价 / 提交</td><td>审批拒绝，退回执行或复核</td></tr>
+        <tr><td>6 归档与复现</td><td>证据是否完整、脱敏是否干净、哈希是否可查</td><td>公开包无个人信息；清单和文件一一对应；哈希可复核</td><td>脱敏不彻底或哈希不一致，不发布</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>两道分支：<strong>分支 A</strong> 是上线验收与故障定界（对应案例 01）：公开分享页 → 控制台配置页 → Agent 列表页 → 跨浏览器复测 → 必要时清缓存复测。<strong>分支 B</strong> 是 AI 复核与数字重算（对应 02A / 02B）：AI 使用登记 → 意见分级（P0/P1/P2 只作待核清单）→ 数字回源 → 复跑与一致性验收 → 人工否决记录 → 归档与状态口径。</p>
+
+  <div class="quote">
+    <p>决策树不能消除幻觉，只能把 AI 输出挡在结论之外；无法定界或证据不足时，默认不通过、升级人工，不做猜测。</p>
+    <span class="src">公开版 03 第 3.1 节“防幻觉五道闸”边界段。</span>
+  </div>
+
+  <h3>交接记录长什么样（字段与样例来自公开版 05）</h3>
+  <pre>handoff_id: HO-01-001
+case_id: "01"
+from_role: orchestrator
+to_role: executor
+objective: 采集 Edge 白屏对照证据
+findings: Chrome 正常，Edge 普通窗口白屏
+evidence_ids: [E01-01, E01-02]
+risks: 不要把用户侧恢复写成平台修复
+open_questions: 无
+recommended_next_action: 补 Edge 无痕窗口对照
+approval_required: false</pre>
+  <p class="code-cap">规则：收到交接的角色先校验字段，缺 `evidence_ids` 或 `objective` 的交接退回，不靠聊天记忆补全。审批门覆盖发布 / 重发 / 回滚、对外消息、关单评价、竞赛论文提交、修改用户数据与生产配置、公开材料封版六类动作。</p>
+
+  <p class="muted">扩展口径限定：公开版 `05` 的质量指标是目标定义、非本次验收实测；复核 reviewer 为角色记录、非外部可核验第二人；分支 A 是单次个案抽象，未做多案例命中率 / 误报率回测；`07_行研场景迁移.md` 是行研场景的方法迁移设计，<strong>尚无实际行研试点、未做多案例回测</strong>，不声称已有行研 Agent 产品或执行过行研项目。</p>
+</section>
+
+<!-- ===== 证据与边界 ===== -->
+<section id="evidence">
+  <h2><span class="no">04</span>证据链、哈希口径与匿名化边界</h2>
+  <p>这条链的顺序是：案例正文 → `evidence_id` → `evidence_manifest.csv` → `hash_manifest.csv` → 脱敏副本。博客层不新增证据编号；图注里出现的编号都能在公开版证据清单中找到对应记录。</p>
+
+  <h3>目录级对账（口径来自公开版 evidence/README）</h3>
+  <ul>
+    <li>当前公开版 <strong>240 个文件</strong>；哈希清单 <strong>239 行</strong>；未入清单仅哈希清单自身；证据清单 <strong>28 行</strong>；`repro_02A` 155 个文件、`repro_02B` 45 个文件。</li>
+    <li>该对账只证明脱敏后副本内部闭合，不提供原件—副本哈希映射，不证明脱敏前后逐格未改。</li>
+  </ul>
+
+  <h3>五分钟自助复核</h3>
+  <ol>
+    <li>打开 `evidence_manifest.csv`，随机选 1 个 `evidence_id`，确认对应文件存在，且文档引用一致。</li>
+    <li>在 `hash_manifest.csv` 中查找该文件，核对 `size_bytes`；用本机工具计算 SHA-256 并比对 `hashed_at`。</li>
+    <li>抽查 1 张截图或 1 个脱敏文本，确认没有姓名、学校、队号、工单号、账号等个人信息。</li>
+    <li>在公开版 03 的决策表中任选一条结论，检查是否能走回 `evidence_id`；走不回就应标“待核”，不能当结论。</li>
+    <li>抽查复现包文件数量：02A 为 155 个，02B 为 45 个。</li>
+  </ol>
+
+  <pre><span class="cmt"># 核对步骤示意；实际路径以公开版 evidence/ 目录为准，博客不写内部路径</span>
+1. evidence_manifest.csv 中按 evidence_id 找到相对路径
+2. 对脱敏副本重算 SHA-256，核对 size_bytes 与 hashed_at
+3. 抽查截图 / 文本：无姓名、学校、队号、工单号、账号等个人信息
+4. 任选一条结论，沿 evidence_id 走回证据；走不回标“待核”</pre>
+
+  <div class="boundary">
+    <h3>哈希、脱敏与证据的信任边界（公开口径，不放大）</h3>
+    <ul>
+      <li>哈希在脱敏完成后计算；哈希只能证明公开副本未改动，<strong>不能替代原始材料</strong>，也不是外部签名或可信时间戳；清单自身不被哈希覆盖。</li>
+      <li>公开包不含姓名、学校、学号、团队编号、工单号、appId、assistantId、账号、邮箱、手机号；02A 证书公开脱敏版，原图与编号不公开；截图按需裁剪或遮挡；文档属性与 EXIF 已清理；所有公开文件脱敏后再计算 SHA-256。</li>
+      <li>E02B-02 于 2026-12-17 只读解包隐藏层、未修改：批注、修订、脚注 / 尾注、文本框、隐藏文本、外部关系、嵌入对象 / OLE、非空 Alt Text 均为 0；customXml 3 个为 Word 书目标准件；确认敏感 0。公开逐条台账仅 FX-01～FX-03 共 10 个 token，其余命中来自受控扫描日志，公开层不可逐条复核。</li>
+      <li>2026-12-17 扩展开放集复扫覆盖公开文本 180、45 张 PNG、9 张 PDF 内嵌图、182 页论文整页 OCR；军官证号、港澳通行证号、驾驶证号模式本轮未命中；完整银行卡候选 259 条均为指标 / 哈希 / 编号 / 浮点序列化误报；确认敏感 0。</li>
+      <li>45 张 PNG 全量 RapidOCR：45/45 成功、空框 0、失败 0，识别框 1232 个，低置信（&lt;0.70）235 框涉及 31 张，确认敏感 0；9 张 PDF 内嵌图与 182 页整页 OCR 失败 0、确认敏感 0。低置信不等于漏识；开放集未覆盖全部证件类型，OCR 误识仍可能导致数字或证件少计。</li>
+    </ul>
+  </div>
+
+  <h3>外链核对口径（核对日期 2026-12-17，只读、未登录、未提交、未修改外部页面）</h3>
+  <ul class="muted">
+    <li>JavaScript 后加载、登录后内容与外部页面后续变更，不在本次静态核对范围；外部内容不由本案例复盘背书，链接失效以包内脱敏副本与哈希清单为准。</li>
+    <li>GitHub 仓库与 Pages 静态内容仍写 v7；案例 01 本地口径为随后 V8，外部页面为历史快照，以包内工单确认 V8 为准。Zenodo 记录对应 LedgerLens v1.0.1，不是本案例集 v1.1 快照。</li>
+    <li>AppBuilder 静态页需 JS / 登录，未验证；ISO/IEC 42001、ACM FAccT、ACM CSCW 返回 403 未核对，标“待核 / 概念参考”；NIST AI RMF Core、NIST AI 600-1（interim draft）、NIST SP 800-61、USENIX Snitch 可达。</li>
+    <li>外部账号 / Demo 为作者主动关联，包内不含真实身份字段。</li>
+  </ul>
+
+  <h3>数据来源与署名（最新条款以官方为准）</h3>
+  <ul>
+    <li>Copernicus Sentinel-1/2 与 Copernicus DEM：© Copernicus / European Union，经公开 STAC 端点获取；本作品对数据做了处理与派生，按 Copernicus Sentinel Data Terms 使用。</li>
+    <li>WorldPop 1 km 人口栅格：WorldPop（www.worldpop.org），CC BY 4.0。</li>
+    <li>OpenStreetMap：© OpenStreetMap contributors，ODbL 1.0（osm.org/copyright）。</li>
+    <li>原始影像、标签按隐私设计不公开，未随公开包分发；公开包仅含派生指标、图表与代码。本节为署名与使用边界记录，不声称许可合规结论已被全部确认，也不替代专业法律意见；第三方数据与组件以各自官方最新条款为准。</li>
+  </ul>
+
+  <h3>公开版“不声称”清单（沿用 README 能力矩阵）</h3>
+  <ul class="muted">
+    <li>不声称做过生产级模型训练；不声称完整覆盖 AAIA 所有知识域。</li>
+    <li>不声称已经建成企业级治理平台；不声称数模案例已经是完整多智能体团队。</li>
+    <li>不声称已有行研 Agent 产品或执行过行研项目；07 的定位是方法迁移设计。</li>
+    <li>案例 01 只记录用户侧可复核的报障、对照与恢复过程；平台根因修复与运维由平台负责，不在本案例范围内。02B 为模拟正式同行评审，评审结论不冒充官方评审结论或录用依据；岗位映射为控制动作迁移，不是岗位实绩。</li>
+  </ul>
+</section>
+
+<!-- ===== 结论与延伸 ===== -->
+<section id="conclusion">
+  <h2><span class="no">05</span>结论、延伸阅读与本次预览限制</h2>
+  <h3>三条可带走的做法</h3>
+  <ol>
+    <li><strong>先对照、留痕，再谈根因</strong>：同账号另一浏览器、另一网络出口、最小恢复动作，把故障范围一层层缩住；平台根因与运维由平台负责，不在本案例范围内。</li>
+    <li><strong>先回源，再采信</strong>：关键数字回到输入、代码或输出文件；AI 建议和人工决定冲突时，写清为什么否决，依据落到产物；复盘整理与同期复核记录分开标注。</li>
+    <li><strong>对外动作人工签批</strong>：发布、关单、评价、提交、归档都留审批记录；证据不足或无法定界，默认不通过、升级人工。</li>
+  </ol>
+
+  <h3>项目侧入口（公开版 09 口径，链接状态见上节核对口径）</h3>
+  <ul class="ref-list">
+    <li>LedgerLens 在线试用：入口见公开版 09；博客层不复制短链 code</li>
+    <li>LedgerLens 开源仓库：<code>github.com/Kaito-Ayano/LedgerLens</code></li>
+    <li>Zenodo 归档：<code>zenodo.org/records/25231432</code></li>
+    <li>指标与证据页：<code>kaito-ayano.github.io/LedgerLens/</code>；Sentinel 在线 Demo：<code>kaito-ayano.github.io/Sentinel/</code></li>
+  </ul>
+  <p class="faint">上述 LedgerLens 试用、仓库与指标页为平台 / 项目侧入口；本复盘不展开性能，也不把 V8 发布写成案例 01 的因果贡献。方法依据（仅设计参考，不作为认证、审计或合规结论）：NIST AI RMF Core、NIST AI 600-1（interim draft）、ISO/IEC 42001（待核）、NIST SP 800-61 Rev.2、FAccT 2020 内部算法审计框架（待核）、CSCW 2021《To Trust or to Think》（待核）、USENIX Snitch。完整链接与分级见公开版 09。</p>
+
+  <div class="boundary">
+    <h3>本页的阅读与复现边界（不做超出公开版的承诺）</h3>
+    <ul>
+      <li>本页是公开复盘 v1.1 的博客蒸馏层：事实、数字、`evidence_id`、`decision_id` 与哈希口径以公开版 v1.1 文档为准；外链未在本预览中再次联网复核，外部页面内容不由本复盘背书。</li>
+      <li>未新增对比基数、指标名、评价结论或证据编号；未复制受控原件、内部脚本路径与未分发材料；隐私设计不公开的材料已闭环、不列为待补材料。</li>
+      <li>本页为 GitHub Pages 公开预览；社区平台（知乎/公众号/掘金）暂缓发布，三份平台稿为备用稿。公开版、发布镜像与清单未被本页修改。</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>公开复盘 v1.1 / frozen，封版日期 2026-12-17；署名沿用公开版作者 Kaito Ayano。本预览位于 `博客版预览/`，配图来自公开版 `evidence/redacted/` 下已脱敏的截图与产物图。</p>
+  <p><strong>许可：</strong>Source-Available 非商业许可 1.0（非开源）——HR/面试官可正常阅读评估；技术专家、研究者、教师与学生可非商业复现、修改与改编（须保留署名与来源链接）；商业使用须事先授权；以招聘/面试/案例分析等名义采集方案用于组织或商业用途被禁止。详见仓库根 LICENSE；联系仅通过 GitHub Issues。第三方数据与组件按各自许可，不在本声明授权范围内。</p>
+  <p>若公开版后续修改：需先重建证据清单与哈希清单、跑完整校验、同步发布镜像并核对文件总数、清单条数与一致性差异为 0，再刷新博客层引用、图注与数据卡；任何一步校验未通过，博客层不对外更新。</p>
+</footer>
+
+</main>
+
+<button id="toTop" type="button" aria-label="返回顶部">↑</button>
+
+<script>
+(function(){
+  "use strict";
+  // ===== 深浅色切换（本地持久化，默认跟随系统） =====
+  var root=document.documentElement, btn=document.getElementById("themeToggle");
+  function saved(){try{return localStorage.getItem("blog-theme");}catch(e){return null;}}
+  function apply(t){
+    root.setAttribute("data-theme",t);
+    btn.textContent = t==="dark" ? "浅色" : "深色";
+    try{localStorage.setItem("blog-theme",t);}catch(e){}
+  }
+  var s=saved();
+  if(!s){ s = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
+  apply(s);
+  btn.addEventListener("click",function(){
+    apply(root.getAttribute("data-theme")==="dark" ? "light" : "dark");
+  });
+
+  // ===== 阅读进度条 + 返回顶部 =====
+  var bar=document.getElementById("progress"), top=document.getElementById("toTop");
+  function onScroll(){
+    var h=document.documentElement, y=h.scrollTop||document.body.scrollTop;
+    var max=h.scrollHeight-h.clientHeight;
+    bar.style.width = max>0 ? (y/max*100)+"%" : "0%";
+    top.classList.toggle("show", y>400);
+  }
+  window.addEventListener("scroll",onScroll,{passive:true});
+  onScroll();
+  top.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});
+})();
+</script>
+</body>
+</html>

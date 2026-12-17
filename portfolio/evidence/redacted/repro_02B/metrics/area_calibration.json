@@ -1,0 +1,141 @@
+{
+  "n_val": 74,
+  "n_test": 249,
+  "raw_test": {
+    "mae_px": 1142.6666666666667,
+    "mae_km2": 0.09826933333333335,
+    "rel_median": 0.22934521768940694,
+    "bias_px": 623.3493975903615
+  },
+  "linear": {
+    "a": 1.0053268053946773,
+    "b": 768.3099013518641,
+    "mae_px": 1686.7908411230414,
+    "mae_km2": 0.14506401233658156,
+    "rel_median": 0.5083071236993123,
+    "bias_px": 1435.6005231059812
+  },
+  "isotonic": {
+    "mae_px": 1896.50928233907,
+    "mae_km2": 0.16309979828116003,
+    "rel_median": 0.49438509997261026,
+    "bias_px": 1603.0037208086894
+  },
+  "scale": {
+    "s": 1.057832288855766,
+    "mae_px": 1382.7853394261138,
+    "mae_km2": 0.11891953919064578,
+    "rel_median": 0.2688920006202817,
+    "bias_px": 1100.412361267151
+  },
+  "raw_val": {
+    "mae_px": 1143.9864864864865,
+    "mae_km2": 0.09838283783783784,
+    "rel_median": 0.3993505575402249,
+    "bias_px": -846.2567567567568
+  },
+  "linear_val": {
+    "mae_px": 1049.9019774437252,
+    "mae_km2": 0.09029157006016036,
+    "rel_median": 0.2179868031023841,
+    "bias_px": -5.871771537459682e-12
+  },
+  "binned_table": [
+    {
+      "pred_px_range": "[0, 500)",
+      "n": 29,
+      "median_ratio": 3.0,
+      "mean_bias_px": -600.4137931034483
+    },
+    {
+      "pred_px_range": "[500, 1500)",
+      "n": 9,
+      "median_ratio": 1.7720042417815483,
+      "mean_bias_px": -933.3333333333334
+    },
+    {
+      "pred_px_range": "[1500, 3000)",
+      "n": 5,
+      "median_ratio": 1.2524723676556138,
+      "mean_bias_px": -458.2
+    },
+    {
+      "pred_px_range": "[3000, 6000)",
+      "n": 6,
+      "median_ratio": 1.01749639841703,
+      "mean_bias_px": -1541.8333333333333
+    },
+    {
+      "pred_px_range": "[6000, 12000)",
+      "n": 6,
+      "median_ratio": 1.0807718441028613,
+      "mean_bias_px": -358.0
+    },
+    {
+      "pred_px_range": "[12000, 20000)",
+      "n": 2,
+      "median_ratio": 1.106220305745397,
+      "mean_bias_px": -1668.5
+    },
+    {
+      "pred_px_range": "[20000, 65536)",
+      "n": 17,
+      "median_ratio": 1.0044473752817948,
+      "mean_bias_px": -1163.764705882353
+    }
+  ],
+  "binned_test": {
+    "mae_px": 1504.8677574170895,
+    "mae_km2": 0.1294186271378697,
+    "rel_median": 0.46933523806866173,
+    "bias_px": 1163.2810585711209
+  },
+  "oracle_binned_test": {
+    "mae_px": 939.841235724683,
+    "mae_km2": 0.08082634627232274,
+    "rel_median": 0.2514124477497028,
+    "bias_px": -17.533382815136058
+  },
+  "oracle_table": [
+    {
+      "bin": "[0, 500)",
+      "n": 11,
+      "median_ratio": 1.0705882352941176
+    },
+    {
+      "bin": "[500, 1500)",
+      "n": 39,
+      "median_ratio": 0.3440207972270364
+    },
+    {
+      "bin": "[1500, 3000)",
+      "n": 60,
+      "median_ratio": 0.6630346555122457
+    },
+    {
+      "bin": "[3000, 6000)",
+      "n": 58,
+      "median_ratio": 0.675839058671077
+    },
+    {
+      "bin": "[6000, 12000)",
+      "n": 32,
+      "median_ratio": 0.9645276172028351
+    },
+    {
+      "bin": "[12000, 20000)",
+      "n": 19,
+      "median_ratio": 0.991283863368669
+    },
+    {
+      "bin": "[20000, 65536)",
+      "n": 30,
+      "median_ratio": 1.0045181095256548
+    }
+  ],
+  "domain_shift": {
+    "val_bias_px": -846.2567567567568,
+    "test_bias_px": 623.3493975903615,
+    "note": "Validation (same region as training) under-predicts, whereas the spatially held-out test block over-predicts. A global correction fitted on validation therefore transfers poorly; corrections must be fitted on data from the target region."
+  }
+}

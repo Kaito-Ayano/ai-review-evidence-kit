@@ -1,0 +1,122 @@
+{
+  "n_tiles": 249,
+  "n_units": 28,
+  "unit_area_km2": 50.12,
+  "thresholds_proportion": [
+    0.02,
+    0.05,
+    0.1
+  ],
+  "thresholds_equivalent_km2": [
+    1.0,
+    2.51,
+    5.01
+  ],
+  "level_names": [
+    "general",
+    "relatively strong",
+    "strong",
+    "extremely strong"
+  ],
+  "residual_px_mean": 623.3,
+  "residual_px_sd": 1880.0,
+  "bias_sd_between_units_px": 1192.7,
+  "unit_level": {
+    "accuracy": 0.75,
+    "quadratic_weighted_kappa": 0.8116,
+    "mean_grade_shift": 0.286,
+    "confusion": [
+      [
+        1,
+        2,
+        1,
+        0
+      ],
+      [
+        0,
+        3,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        7,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        10
+      ]
+    ]
+  },
+  "tile_level": {
+    "accuracy": 0.6546,
+    "quadratic_weighted_kappa": 0.8236
+  },
+  "class_counts_true": [
+    4,
+    7,
+    7,
+    10
+  ],
+  "class_counts_pred": [
+    1,
+    5,
+    12,
+    10
+  ],
+  "ambiguous_units": 14,
+  "sensitivity": {
+    "low": {
+      "thresholds": [
+        0.015,
+        0.0375,
+        0.075
+      ],
+      "accuracy": 0.6429,
+      "qwk": 0.6627,
+      "class_counts_true": [
+        3,
+        7,
+        7,
+        11
+      ],
+      "boundary_units": 17
+    },
+    "primary": {
+      "thresholds": [
+        0.02,
+        0.05,
+        0.1
+      ],
+      "accuracy": 0.75,
+      "qwk": 0.8116,
+      "class_counts_true": [
+        4,
+        7,
+        7,
+        10
+      ],
+      "boundary_units": 17
+    },
+    "high": {
+      "thresholds": [
+        0.025,
+        0.0625,
+        0.125
+      ],
+      "accuracy": 0.6786,
+      "qwk": 0.8496,
+      "class_counts_true": [
+        5,
+        9,
+        6,
+        8
+      ],
+      "boundary_units": 17
+    }
+  }
+}

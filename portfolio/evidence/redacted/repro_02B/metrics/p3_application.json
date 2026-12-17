@@ -1,0 +1,25 @@
+{
+  "study_area_km2": 1915.1,
+  "cloud_free_km2": 622.3,
+  "cloud_free_fraction": 0.325,
+  "pre_existing_water_km2": 33.7,
+  "new_water": {
+    "ndwi_km2_cloud_free": 28.3,
+    "unet_km2_cloud_free": 33.5,
+    "sar_km2_cloud_free": 122.5,
+    "ndwi_extrapolated_km2": 87.1,
+    "unet_extrapolated_km2": 103.2,
+    "sar_extrapolated_km2": 377.0
+  },
+  "proportion": {
+    "ndwi_cloud_free": 0.0455,
+    "ndwi_extrapolated": 0.0455,
+    "unet_cloud_free": 0.0539
+  },
+  "sar_otsu_db": -8.86,
+  "sar_water_total_km2": 149.6,
+  "agreement_ndwi_vs_sar": {
+    "iou": 0.053,
+    "n_common_px": 6222752
+  }
+}

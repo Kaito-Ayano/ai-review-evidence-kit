@@ -1,0 +1,215 @@
+{
+ "demand_persons": 4333.0,
+ "demand_cells": 185,
+ "candidates": 40,
+ "candidate_min_pop": 453.0,
+ "capacity_assumed": 1000,
+ "dmax_km": 5.0,
+ "k_budget": 15,
+ "opened": 15,
+ "served": 3981.0,
+ "unmet": 352.0,
+ "coverage_pct": 91.9,
+ "travelled_km": 11425.0,
+ "mean_km": 2.87,
+ "max_km": 4.97,
+ "opened_ids": [
+  1,
+  2,
+  5,
+  7,
+  8,
+  9,
+  15,
+  17,
+  22,
+  30,
+  31,
+  32,
+  35,
+  36,
+  39
+ ],
+ "opened_coords": [
+  [
+   323973.0,
+   2511742.0
+  ],
+  [
+   307037.0,
+   2526714.0
+  ],
+  [
+   309234.0,
+   2497152.0
+  ],
+  [
+   314814.0,
+   2533078.0
+  ],
+  [
+   344651.0,
+   2524436.0
+  ],
+  [
+   332748.0,
+   2531023.0
+  ],
+  [
+   318781.0,
+   2507188.0
+  ],
+  [
+   302845.0,
+   2533229.0
+  ],
+  [
+   310297.0,
+   2513752.0
+  ],
+  [
+   337043.0,
+   2532822.0
+  ],
+  [
+   333430.0,
+   2515327.0
+  ],
+  [
+   341143.0,
+   2516167.0
+  ],
+  [
+   325084.0,
+   2533878.0
+  ],
+  [
+   336785.0,
+   2508831.0
+  ],
+  [
+   320635.0,
+   2519164.0
+  ]
+ ],
+ "baseline_all_open_km": 9743.0,
+ "baseline_mean_km": 2.25,
+ "grid": [
+  {
+   "k": 4,
+   "capacity": 1000,
+   "dmax": 5.0,
+   "feasible": true,
+   "opened": 4,
+   "served": 2632.0,
+   "coverage_pct": 60.7,
+   "unmet": 1701.0,
+   "travelled_km": 7641.0,
+   "mean_km": 2.9
+  },
+  {
+   "k": 6,
+   "capacity": 1000,
+   "dmax": 5.0,
+   "feasible": true,
+   "opened": 6,
+   "served": 3131.0,
+   "coverage_pct": 72.3,
+   "unmet": 1202.0,
+   "travelled_km": 9049.0,
+   "mean_km": 2.89
+  },
+  {
+   "k": 8,
+   "capacity": 1000,
+   "dmax": 5.0,
+   "feasible": true,
+   "opened": 8,
+   "served": 3430.0,
+   "coverage_pct": 79.1,
+   "unmet": 904.0,
+   "travelled_km": 10207.0,
+   "mean_km": 2.98
+  },
+  {
+   "k": 10,
+   "capacity": 1000,
+   "dmax": 5.0,
+   "feasible": true,
+   "opened": 10,
+   "served": 3650.0,
+   "coverage_pct": 84.2,
+   "unmet": 683.0,
+   "travelled_km": 10385.0,
+   "mean_km": 2.84
+  },
+  {
+   "k": 12,
+   "capacity": 1000,
+   "dmax": 5.0,
+   "feasible": true,
+   "opened": 12,
+   "served": 3799.0,
+   "coverage_pct": 87.7,
+   "unmet": 534.0,
+   "travelled_km": 10858.0,
+   "mean_km": 2.86
+  },
+  {
+   "k": 15,
+   "capacity": 1000,
+   "dmax": 5.0,
+   "feasible": true,
+   "opened": 15,
+   "served": 3981.0,
+   "coverage_pct": 91.9,
+   "unmet": 352.0,
+   "travelled_km": 11425.0,
+   "mean_km": 2.87
+  },
+  {
+   "k": 20,
+   "capacity": 1000,
+   "dmax": 5.0,
+   "feasible": true,
+   "opened": 20,
+   "served": 4096.0,
+   "coverage_pct": 94.5,
+   "unmet": 237.0,
+   "travelled_km": 10846.0,
+   "mean_km": 2.65
+  },
+  {
+   "k": 25,
+   "capacity": 1000,
+   "dmax": 5.0,
+   "feasible": true,
+   "opened": 25,
+   "served": 4122.0,
+   "coverage_pct": 95.1,
+   "unmet": 211.0,
+   "travelled_km": 10494.0,
+   "mean_km": 2.55
+  }
+ ],
+ "dmax_sensitivity": [
+  {
+   "dmax": 4.0,
+   "coverage_pct": 81.5,
+   "unmet": 803.0,
+   "travelled_km": 9450.0
+  },
+  {
+   "dmax": 5.0,
+   "coverage_pct": 91.9,
+   "unmet": 352.0,
+   "travelled_km": 11425.0
+  },
+  {
+   "dmax": 6.0,
+   "coverage_pct": 95.5,
+   "unmet": 194.0,
+   "travelled_km": 13929.0
+  }
+ ]
+}

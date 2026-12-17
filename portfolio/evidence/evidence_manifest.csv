@@ -1,0 +1,30 @@
+﻿evidence_id,file_name,type,source,captured_at,related_doc,note
+E01-01,redacted/screenshots/E01-01_edge_white_screen.png,screenshot,案例 01 Edge 白屏截图（裁剪浏览器标签栏/地址栏）,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,页面报错 Loading CSS chunk failed；已清除元数据
+E01-02,redacted/screenshots/E01-02_chrome_normal.png,screenshot,案例 01 Chrome 公开分享页正常截图（裁剪浏览器工具条/地址栏）,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,公开分享页正常；已清除元数据
+E01-03,redacted/screenshots/E01-03_edge_incognito_welcome.png,screenshot,案例 01 Edge 无痕公开分享页截图,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,无痕窗口打开公开分享页正常；已清除元数据
+E01-04,redacted/notes/E01-04_network_header_notes.md,note,案例 01 网络响应头记录（含脱敏摘录）,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,HTTP 200；content-disposition: attachment；未收录 URL/appId
+E01-05,redacted/screenshots/E01-05_edge_recovered_welcome.png,screenshot,案例 01 清缓存后 Edge 公开分享页恢复截图,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,清 Edge 缓存后公开分享页恢复；已清除元数据
+E01-06,redacted/screenshots/E01-06_chat_01_first_request.png,screenshot,案例 01 工单对话逐屏 01：首条问题（21:52:04）,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,从第一条消息开始；appId/assistantId/知识库 ID/short_code 已遮挡；已清除元数据
+E01-07,redacted/screenshots/E01-07_chat_02_first_request_cont.png,screenshot,案例 01 工单对话逐屏 02：首条问题续,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,知识库 query ID/short_code 已遮挡；已清除元数据
+E01-08,redacted/screenshots/E01-08_chat_03_initial_replies.png,screenshot,案例 01 工单对话逐屏 03：21:52:14、21:55:52 受理与夜间回复,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,逐屏截图；已清除元数据
+E01-09,redacted/screenshots/E01-09_chat_04_morning_triage.png,screenshot,案例 01 工单对话逐屏 04：21:52:14—05:50:46 核实与衔接,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,逐屏截图；上传缩略图已遮挡；已清除元数据
+E01-10,redacted/screenshots/E01-10_chat_05_user_report.png,screenshot,案例 01 工单对话逐屏 05：05:54:48 用户描述与截图（已脱敏）,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,上传缩略图整块遮挡；已清除元数据
+E01-11,redacted/screenshots/E01-11_chat_06_engineer_check.png,screenshot,案例 01 工单对话逐屏 06：05:54:48 续与 05:58:54 工程师核实,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,上传缩略图整块遮挡；已清除元数据
+E01-12,redacted/screenshots/E01-12_chat_07_verification.png,screenshot,案例 01 工单对话逐屏 07：06:07:53 浏览器与唯一 Agent 对照,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,逐屏截图；已清除元数据
+E01-13,redacted/screenshots/E01-13_chat_08_clear_cache_advice.png,screenshot,案例 01 工单对话逐屏 08：06:12:03 清缓存建议,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,逐屏截图；已清除元数据
+E01-14,redacted/screenshots/E01-14_chat_09_retest_result.png,screenshot,案例 01 工单对话逐屏 09：06:23:01—06:23:42 复测结果,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,逐屏截图；已清除元数据
+E01-15,redacted/screenshots/E01-15_chat_10_engineer_conclusion.png,screenshot,案例 01 工单对话逐屏 10：06:47:13 坏副本与干净版本确认,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,逐屏截图；已清除元数据
+E01-16,redacted/screenshots/E01-16_chat_11_followup_and_ack.png,screenshot,案例 01 工单对话逐屏 11：07:16:06—07:16:38 请求根因与待确认,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,逐屏截图；已清除元数据
+E01-17,redacted/screenshots/E01-17_chat_12_root_cause_and_confirm.png,screenshot,案例 01 工单对话逐屏 12：07:18:10—07:33:29 最终结论与确认可关单,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,逐屏截图；已清除元数据
+E01-18,redacted/screenshots/E01-18_chat_13_confirmed.png,screenshot,案例 01 工单对话逐屏 13：07:35:10 用户“已确认”,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,逐屏截图；已清除元数据
+E01-19,redacted/screenshots/E01-19_service_review.png,screenshot,案例 01 已提交工单评价截图（满意 + 四个标签 + 评语）,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,已提交评价“满意”；含四个标签与评语；已清除元数据
+E01-20,redacted/notes/E01-20_timeline_redacted.md,note,案例 01 时间线整理,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,复盘整理，不替代原始记录
+E01-21,redacted/chat_log_redacted.md,chat_log,案例 01 工单对话完整脱敏转录（13 屏）,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,覆盖 2026-12-15 21:52:04 至 2026-12-16 07:35:10 全部工单对话
+E01-22,redacted/ticket_record_redacted.md,record,案例 01 工单记录（脱敏整理）,2026-12-16,01_案例_LedgerLens_AgentOps复盘.md,工单号使用 CASE-01-TICKET 代称
+E02A-01,redacted/repro_02A/,directory,02A 提交包（受控原件）脱敏副本,2026-12-16,02A_案例_数学周报_AI复核治理复盘.md,155 个文件；路径、队号与元数据已脱敏
+E02A-02,redacted/repro_02A/SELFTEST_REPORT.txt,text,02A 包级独立复现报告,2026-12-16,02A_案例_数学周报_AI复核治理复盘.md,9/9 脚本链、13/13 产物为 2026-11-27 包内自检；2026-12-17 维护人在隔离副本复核重跑通过；1e-9 容差；种子 42 仅 q3_nsga
+E02A-03,redacted/docs/E02A-03_人工否决与重算记录.md,note,02A 人工否决与重算记录（复盘整理）,2026-12-16,02A_案例_数学周报_AI复核治理复盘.md,复盘整理，不声称当时已逐条执行“先写后看”
+E02A-04,redacted/award_02A/全国一等奖_获奖证书_脱敏版.png,certificate,02A 全国一等奖获奖证书脱敏版（学校/姓名/编号打码、无 EXIF、1123×797）,2026-12-17,02A_案例_数学周报_AI复核治理复盘.md,展示性佐证；原图与证书编号不公开；不可被第三方独立核验
+E02B-01,redacted/repro_02B/,directory,02B 提交支撑包（受控原件）脱敏副本,2026-12-16,02B_案例_APMCM_AI复核治理复盘.md,45 个文件；路径、队号与元数据已脱敏
+E02B-02,redacted/docs/E02B-02_AI工具使用详情_脱敏.docx,docx,02B AI 工具使用详情（脱敏副本）,2026-12-16,02B_案例_APMCM_AI复核治理复盘.md,队号已替换；文档属性已清理
+E02B-03,redacted/docs/E02B-03_模拟审稿与元评审报告_脱敏.md,markdown,02B 模拟审稿与元评审报告（脱敏副本）,2026-12-16,02B_案例_APMCM_AI复核治理复盘.md,队号、学校名、指导教师姓名、本机路径已替换

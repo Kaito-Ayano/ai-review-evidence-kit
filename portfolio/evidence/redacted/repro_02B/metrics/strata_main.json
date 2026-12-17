@@ -1,0 +1,54 @@
+{
+  "variant": "raw_clean",
+  "source": "test_predictions.csv",
+  "strata": [
+    {
+      "stratum": "<0.5%",
+      "n": 39,
+      "mean_iou": 0.07011,
+      "mae_km2": 0.14304,
+      "rel_err_median": 16.75385,
+      "pred_true_ratio": 17.06458
+    },
+    {
+      "stratum": "0.5-2%",
+      "n": 48,
+      "mean_iou": 0.33218,
+      "mae_km2": 0.08566,
+      "rel_err_median": 0.89826,
+      "pred_true_ratio": 2.23515
+    },
+    {
+      "stratum": "2-5%",
+      "n": 54,
+      "mean_iou": 0.49611,
+      "mae_km2": 0.0768,
+      "rel_err_median": 0.28049,
+      "pred_true_ratio": 1.34404
+    },
+    {
+      "stratum": "5-15%",
+      "n": 55,
+      "mean_iou": 0.65332,
+      "mae_km2": 0.08917,
+      "rel_err_median": 0.13489,
+      "pred_true_ratio": 1.1033
+    },
+    {
+      "stratum": "15-40%",
+      "n": 32,
+      "mean_iou": 0.83343,
+      "mae_km2": 0.08501,
+      "rel_err_median": 0.04432,
+      "pred_true_ratio": 1.01094
+    },
+    {
+      "stratum": ">40%",
+      "n": 21,
+      "mean_iou": 0.93084,
+      "mae_km2": 0.14481,
+      "rel_err_median": 0.00909,
+      "pred_true_ratio": 0.96398
+    }
+  ]
+}

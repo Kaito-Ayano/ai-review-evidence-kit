@@ -1,0 +1,53 @@
+TEAM-02A 包级独立复现报告
+================================================================
+记录时间：2026-11-27
+执行环境：Windows 11 x86_64 / Python 3.13.18 / PowerShell 7.6.4
+依赖版本：numpy 2.5.3、pandas 3.0.5、scipy 1.18.1、scikit-learn 1.9.1、
+          statsmodels 0.15.0、matplotlib 3.11.2、python-docx 1.2.0
+执行方式：package_selftest.py 将整包复制到系统临时目录，设置 MW_ROOT 指向
+          隔离目录，仅以包内 A_原始数据/附件.xlsx 与 _constants.json 重跑主链。
+
+[脚本链]
+  OK  export.py        附件.xlsx → products/sites/matrix
+  OK  verify.py        数据核验
+  OK  q1.py            问题一
+  OK  q2.py            问题二
+  OK  q3c.py           问题三 ε-约束
+  OK  q3_nsga.py       问题三 NSGA-II
+  OK  q4.py            问题四
+  OK  make_q4_8y.py    派生 8 年期快照
+  OK  appendix.py      附录 A 表行数据
+
+[产物比对]
+  OK  q1.json          数值一致（1e-9）
+  OK  q2.json          数值一致（1e-9）
+  OK  q3_fix.json      数值一致（1e-9）
+  OK  q3_nsga.json     数值一致（1e-9，随机种子 42）
+  OK  q4.json          数值一致（1e-9）
+  OK  q4_8y.json       数值一致（1e-9）
+  OK  matrix.json      数值一致（1e-9）
+  OK  products.csv     SHA256 一致
+  OK  sites.csv        SHA256 一致
+  OK  Z.npy            SHA256 一致
+  OK  _a1_rows.txt     换行归一（CRLF→LF）后一致
+  OK  _a2_rows.txt     换行归一后一致
+  OK  _a3_rows.txt     换行归一后一致
+
+[结论]
+脚本链 9/9 成功；产物 13/13 一致；独立复现通过 ✓
+
+[说明]
+1. JSON 浮点数在不同平台的 BLAS/优化器下可能出现末位序列化差异，
+   本报告按 1e-9 相对/绝对容差判定为“数值一致”，不伪造逐字节相同。
+2. CSV / NPY 为二进制或定长文本，按 SHA256 逐字节判定。
+3. _a*.txt 由 Windows 文本模式写出 CRLF，包内为 LF；归一化换行后内容一致。
+4. 图表未纳入本报告：PNG 受字体栅格化影响，跨平台不保证逐字节一致；
+   PDF 为矢量、字体嵌入，已单独用 pypdf 检查 9 份均单页、无 Type3 位图化。
+============================================================
+[2026-12-17 维护人隔离复核复跑]
+执行环境：Windows 11 x86_64 / Python 3.13.16 / PowerShell 7.6.4
+依赖版本（项目 pydeps dist-info 实测）：numpy 2.5.5 / pandas 3.0.5 / scipy 1.18.1 / scikit-learn 1.9.1 / statsmodels 0.15.0 / matplotlib 3.11.2 / python-docx 1.2.0；链路实际使用 numpy、scipy、scikit-learn、openpyxl，其余为环境内可用版本。
+执行方式：将本包复制到 D 盘隔离副本目录（维护人工作目录，不随公开包分发），TEMP/TMP/MPLCONFIGDIR 指向 D 盘临时目录，PYTHONPATH 指向项目内依赖目录，运行 B_源程序/B4_核验审计/package_selftest.py；仅用包内原始数据与常数，未读取外部工作区；临时隔离目录与 __pycache__ 均在 D 盘。
+结果：脚本链 9/9 成功；产物 13/13 一致；结论：独立复现通过 ✓
+复跑日志：维护人工作目录留档（selftest_rerun_20261217.log），不随公开包分发。
+（2026-11-27 原始记录保持原样，未修改。）

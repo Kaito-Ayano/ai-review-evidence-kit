@@ -1,0 +1,467 @@
+workflow_id: reproducible-ai-governance-workflow
+version: "1.1"
+status: frozen
+title: "可复现工作流（智能体版）"
+updated: "2026-12-17"
+author: "Kaito Ayano"
+trigger: "收到上线验收/故障定界任务，或收到 AI 复核/数字重算任务时启动。"
+
+inputs:
+  - task_id
+  - case_id
+  - task_type
+  - question
+  - target_url_or_ticket
+  - scope
+  - owner
+  - deadline
+  - evidence_root
+
+constraints:
+  - "公开包只写相对路径，不写绝对路径。"
+  - "不得公开姓名、学校、队号、工单号、账号、邮箱、手机号等个人信息。"
+  - "AI 不得修改原始数据、不得生成或改写 evidence_id、不得代替人工签批。"
+  - "未审批不得执行发布、关单、评价、提交、发送等对外动作。"
+  - "没有 evidence_id 或无法回源的说法不得进入最终结论。"
+  - "03 决策表为唯一判定口径；本文件复用同一套 decision_id。"
+
+roles:
+  human_owner: "最终签批人 / 审批人；对外动作与不可定界事项的升级对象。"
+  orchestrator: "任务编排；拆解任务、分配角色、维护依赖与 handoff 交接。"
+  executor: "执行操作、采集证据、运行脚本并记录结果；不给自己签批。"
+  reviewer: "独立复核人；执行数字回源、复跑与差异检查。"
+  adversarial_reviewer: "反方审稿人；专门找口径、证据和表述漏洞。"
+  external_comm: "对外沟通；只起草工单、邮件、说明与回复，不直接发送。"
+  ai_assistant: "生成候选建议、模拟评审意见或草稿；只进入待核清单。"
+
+permissions:
+  ai_assistant:
+    allowed:
+      - "读取已登记、已脱敏的材料"
+      - "生成候选建议和待核清单"
+      - "生成草稿、检查清单和差异说明"
+      - "按 decision_id 引用规则，但不得修改规则"
+    denied:
+      - "修改原始数据或最终数值"
+      - "生成、修改或伪造 evidence_id"
+      - "直接对外发布、关单、提交或发送"
+      - "替代人工签批"
+  orchestrator:
+    allowed:
+      - "拆解任务、分配角色、维护任务看板"
+      - "生成 handoff 交接单"
+    denied:
+      - "代替 human_owner 审批"
+      - "代替 reviewer 出具复核结论"
+  executor:
+    allowed:
+      - "运行脚本、截图、记录日志"
+      - "准备脱敏副本与证据清单"
+    denied:
+      - "绕过审批执行对外动作"
+      - "自行判定最终结论"
+      - "自己复核自己的结果"
+  reviewer:
+    # reviewer 为角色记录，非外部可核验第二人。
+    allowed:
+      - "独立回源、复跑、核对哈希"
+      - "填写复核记录与人工否决记录"
+    denied:
+      - "在自己执行的同一项上自行放行"
+      - "替执行者修改结果凑一致"
+  external_comm:
+    allowed:
+      - "起草工单、邮件、说明与回复"
+      - "引用已核实事实与 evidence_id"
+    denied:
+      - "未经 human_owner 审批直接发送"
+      - "在草稿中写入个人信息或未核实根因"
+  human_owner:
+    allowed:
+      - "审批对外动作与最终结论"
+      - "处理升级与停止条件"
+    denied:
+      - "在证据不足时要求写成通过"
+
+decisions:
+  - decision_id: "DT-01-01"
+    condition: "任务是否属于上线验收/故障定界？"
+    evidence_required: "任务单、问题描述、时间"
+    action: "是 → 进入分支 A + DT-02A；否 → DT-01-02"
+    approval_required: false
+    stop_or_escalate: "无法分类 → 升级人工责任人"
+
+  - decision_id: "DT-01-02"
+    condition: "任务是否属于 AI 复核/数字重算？"
+    evidence_required: "AI 输出记录、待核清单"
+    action: "是 → 进入分支 B + DT-02B；否 → 不在本手册范围，记录并升级"
+    approval_required: false
+    stop_or_escalate: "无法分类 → 升级人工责任人"
+
+  - decision_id: "DT-01-03"
+    condition: "是否涉及对外动作（发布/关单/评价/提交/发送）？"
+    evidence_required: "动作对象、目标链接/工单/提交入口"
+    action: "是 → approval_required=true；未审批不得执行；否 → 下一步"
+    approval_required: true
+    stop_or_escalate: "审批拒绝 → 停止"
+
+  - decision_id: "DT-01-04"
+    condition: "是否涉及个人信息、账号、密钥、未公开材料？"
+    evidence_required: "数据分类结果、脱敏清单"
+    action: "是 → 按 08_匿名化与证据说明 脱敏/去标识；不能脱敏 → 停止；否 → 下一步"
+    approval_required: true
+    stop_or_escalate: "脱敏不彻底 → 不发布"
+
+  - decision_id: "DT-01-05"
+    condition: "是否影响最终结论或关键数字？"
+    evidence_required: "结论/数字清单"
+    action: "是 → 独立复核 + 人工签批；否 → 记录并执行"
+    approval_required: true
+    stop_or_escalate: "无签批 → 不进入结论"
+
+  # DT-02A 为单次个案抽象，未做多案例命中率/误报率回测。
+  - decision_id: "DT-02A-01"
+    condition: "是否出现页面白屏/异常？"
+    evidence_required: "截图、报错文案、URL、时间、浏览器版本"
+    action: "是 → 记录现象并进入 DT-02A-02；否 → 按正常验收"
+    approval_required: false
+    stop_or_escalate: "不能复现 → 记录并观察"
+
+  - decision_id: "DT-02A-02"
+    condition: "待排查目标页（控制台配置页/Agent 列表页/公开分享页）在 Chrome 普通窗口是否正常？"
+    evidence_required: "目标页/Chrome 对照截图、页面内容"
+    action: "是 → 继续 Edge 侧排查；否 → DT-02A-08"
+    approval_required: false
+    stop_or_escalate: "无法打开 → 查公开链接/账号/平台"
+
+  - decision_id: "DT-02A-03"
+    condition: "Edge 无痕窗口或另一网络出口是否正常？"
+    evidence_required: "无痕/换网络出口截图、URL、时间"
+    action: "正常 → 优先查普通窗口缓存/扩展；仍异常 → 查 Edge 配置/网络；无法判断 → DT-02A-08"
+    approval_required: false
+    stop_or_escalate: "无法判断 → 继续对照实验"
+
+  - decision_id: "DT-02A-04"
+    condition: "控制台配置页/Agent 列表页是否正常？"
+    evidence_required: "逐页截图、状态码"
+    action: "异常 → 单独查控制台静态资源；正常 → 记录公开页/缓存判断，不扩大为全应用故障"
+    approval_required: false
+    stop_or_escalate: "不把单页异常扩大为全应用故障"
+
+  - decision_id: "DT-02A-05"
+    condition: "是否有 CSS Loading CSS chunk failed 或 HTTP 200 + content-disposition: attachment？"
+    evidence_required: "控制台报错、响应头、HTTP 状态码"
+    action: "是 → 采集响应头/截图，继续对照；不能单凭报错定因；否 → 继续常规证据采集"
+    approval_required: false
+    stop_or_escalate: "无异常头 → 继续对照实验"
+
+  - decision_id: "DT-02A-06"
+    condition: "是否已完成最小恢复动作（只清 Edge “缓存的图像和文件”，不清 Cookie/历史/密码）？"
+    evidence_required: "清理前后截图、操作时间"
+    action: "是 → 双浏览器复测；否 → 先做最小动作"
+    approval_required: false
+    stop_or_escalate: "需要更大改动 → 停止并升级"
+
+  - decision_id: "DT-02A-07"
+    condition: "清缓存后 Edge 目标页与 Chrome 是否均正常？"
+    evidence_required: "Edge 目标页/Chrome 复测截图、清理时间"
+    action: "是 → 记录恢复时间，进入工单闭环；否 → DT-02A-08"
+    approval_required: false
+    stop_or_escalate: "未恢复 → 停止并升级"
+
+  - decision_id: "DT-02A-08"
+    condition: "是否涉及账号权限、生产改动或无法定界？"
+    evidence_required: "账号/权限记录、变更请求、对照结果"
+    action: "是 → 停止并升级平台/人工；否 → 继续对照实验"
+    approval_required: true
+    stop_or_escalate: "无法定界 → 不写根因"
+
+  - decision_id: "DT-02A-09"
+    condition: "是否有工单/工程师明确回复的根因？"
+    evidence_required: "工单回复、工程师结论、时间"
+    action: "是 → 写“工单/工程师确认根因 + 用户侧恢复”；否 → 只写“用户侧恢复，根因待确认”"
+    approval_required: false
+    stop_or_escalate: "不编造平台修复"
+
+  - decision_id: "DT-02A-10"
+    condition: "关单/评价前是否已人工审批？"
+    evidence_required: "审批单、工单草稿、评价草稿"
+    action: "是 → 发送/关单/评价；否 → 等待审批"
+    approval_required: true
+    stop_or_escalate: "未审批 → 不得关单/评价"
+
+  - decision_id: "DT-02B-01"
+    condition: "是否收到 AI 建议/评审意见？"
+    evidence_required: "AI 输出记录、工具/模型、日期、P0/P1/P2 分级"
+    action: "登记为候选清单，不直接进结论"
+    approval_required: false
+    stop_or_escalate: "无记录 → 不采用"
+
+  - decision_id: "DT-02B-02"
+    condition: "是否 P0/P1？"
+    evidence_required: "独立判断、prior_evidence_ids、ai_viewed_at"
+    action: "是 → 先写后看：复核人先写自己的判断和依据，再看 AI 建议；否 → 直接核验"
+    approval_required: false
+    stop_or_escalate: "未先写判断 → 不计入复核记录"
+
+  - decision_id: "DT-02B-03"
+    condition: "是否关键数字或事实主张？"
+    evidence_required: "claim 清单、claim 类型"
+    action: "是 → DT-02B-04；否（定性/文字建议）→ DT-02B-06"
+    approval_required: false
+    stop_or_escalate: "无法分类 → 标“待核”"
+
+  - decision_id: "DT-02B-04"
+    condition: "数字能否回源到代码/输出文件/原表？"
+    evidence_required: "数字→代码/输出/原表、evidence_id、复核人"
+    action: "否 → 标“待核”，退回补充，不能进结论；是 → DT-02B-05"
+    approval_required: false
+    stop_or_escalate: "回源失败 → 退回"
+
+  - decision_id: "DT-02B-05"
+    condition: "按案例适用的复跑与一致性验收是否通过？"
+    evidence_required: "02A：9/9 脚本、13/13 产物、1e-9 容差（2026-11-27 包内自检；2026-12-17 复核重跑通过）、种子 42 仅用于 q3_nsga；02B：45 个支撑文件齐全；复跑日志、哈希"
+    action: "否 → 写差异说明并退回执行；是 → DT-02B-07"
+    approval_required: false
+    stop_or_escalate: "对不上 → 不进入结论"
+
+  - decision_id: "DT-02B-06"
+    condition: "定性主张是否有可核验来源/引文/页面？"
+    evidence_required: "来源链接/页码/原文摘录、evidence_id"
+    action: "否 → 标“待核”或删除该主张；是 → 记录来源并进入 DT-02B-07"
+    approval_required: false
+    stop_or_escalate: "无法核验 → 不采用"
+
+  - decision_id: "DT-02B-07"
+    condition: "AI 建议与证据是否冲突？"
+    evidence_required: "冲突对照表、人工否决记录"
+    action: "是 → 记录 ai_suggestion、human_decision、reason、evidence_ids；否 → 独立复核人确认后记录采纳"
+    approval_required: true
+    stop_or_escalate: "冲突未处理 → 不得定稿"
+
+  - decision_id: "DT-02B-08"
+    condition: "是否进入最终结论或对外交付？"
+    evidence_required: "审批单、最终稿、证据索引"
+    action: "是 → 人工审批；未审批不得提交；否 → 留作待办/附录"
+    approval_required: true
+    stop_or_escalate: "未审批 → 停止"
+
+  - decision_id: "DT-02B-09"
+    condition: "是否证据不足、无法复现或权限不足？"
+    evidence_required: "差异说明、升级记录"
+    action: "是 → 停止，标“待核/退回/升级”，不猜测；否 → 归档"
+    approval_required: true
+    stop_or_escalate: "不做无证据结论"
+
+steps:
+  - id: "S01_classify"
+    decision_id: "DT-01-01"
+    action: "登记任务单，判断属于上线验收/故障定界还是 AI 复核/数字重算。"
+    tool: "人工 + 任务单"
+    precondition: "收到任务描述与对象"
+    success_criteria: "任务类型、案例、负责人明确"
+    evidence_required: "task_id、任务单、分类结果"
+    on_fail: "升级 human_owner，不开始执行"
+    approval_required: false
+
+  - id: "S02_sensitive_gate"
+    decision_id: "DT-01-04"
+    action: "识别是否含个人信息、账号、密钥或未公开材料，确定脱敏路径。"
+    tool: "人工 + 脱敏清单"
+    precondition: "已完成任务分类"
+    success_criteria: "数据分类与脱敏清单可核对"
+    evidence_required: "数据分类结果、脱敏清单"
+    on_fail: "不能彻底脱敏则停止，不进公开包"
+    approval_required: true
+
+  - id: "S03_scope_and_approval"
+    decision_id: "DT-01-03"
+    action: "列出发布、关单、评价、提交、发送等对外动作，逐项绑定审批。"
+    tool: "人工 + 审批单"
+    precondition: "任务范围已明确"
+    success_criteria: "每个对外动作有审批人或明确禁止"
+    evidence_required: "动作清单、审批单"
+    on_fail: "未审批的动作不执行"
+    approval_required: true
+
+  - id: "S04_branch_a_diagnose"
+    decision_id: "DT-02A-01"
+    action: "按 DT-02A 逐项做对照实验并采集截图、响应头与时间线。"
+    tool: "浏览器/命令行/工单记录"
+    precondition: "任务属于分支 A"
+    success_criteria: "现象、对照、最小恢复、复测均有证据"
+    evidence_required: "截图、报错文案、HTTP 状态码与响应头"
+    on_fail: "无法定界则停止并升级，不写猜测根因"
+    approval_required: false
+
+  - id: "S05_branch_a_close"
+    decision_id: "DT-02A-10"
+    action: "审批后关单、评价，并将工单回复与根因口径写入复盘。"
+    tool: "工单系统/人工"
+    precondition: "恢复复测通过，根因表述有证据"
+    success_criteria: "审批单、关单记录、评价记录齐全"
+    evidence_required: "审批单、工单记录、评价记录"
+    on_fail: "未审批不得关单/评价"
+    approval_required: true
+
+  - id: "S06_branch_b_register"
+    decision_id: "DT-02B-01"
+    action: "登记 AI 工具、模型、使用环节与 P0/P1/P2 候选清单。"
+    tool: "AI 输出记录/登记表"
+    precondition: "任务属于分支 B"
+    success_criteria: "每条 AI 意见有来源、日期、分级"
+    evidence_required: "AI 输出记录、工具/模型、日期"
+    on_fail: "无记录的意见不采用"
+    approval_required: false
+
+  - id: "S07_prior_judgment"
+    decision_id: "DT-02B-02"
+    action: "对 P0/P1 先写复核人自己的判断与依据，再打开 AI 建议。"
+    tool: "人工 + 复核记录模板"
+    precondition: "已登记候选清单"
+    success_criteria: "prior_evidence_ids 与 ai_viewed_at 有记录"
+    evidence_required: "独立判断、prior_evidence_ids、ai_viewed_at"
+    on_fail: "未先写判断的条目不进入复核记录"
+    approval_required: false
+
+  - id: "S08_trace_and_rerun"
+    decision_id: "DT-02B-05"
+    action: "关键数字逐个回源代码/输出/原表，并按案例口径复跑与核对一致性。"
+    tool: "脚本/复跑日志/哈希工具"
+    precondition: "已完成独立判断与 claim 分类"
+    success_criteria: "回源成功且复跑、容差、产物一致"
+    evidence_required: "数字→代码/输出/原表、evidence_id、复跑日志"
+    on_fail: "回源失败或对不上则标待核/退回"
+    approval_required: false
+
+  - id: "S09_conflict_override"
+    decision_id: "DT-02B-07"
+    action: "AI 建议与证据冲突时，填写人工否决记录并保留最终值。"
+    tool: "人工否决记录模板"
+    precondition: "回源与复跑完成"
+    success_criteria: "ai_suggestion、human_decision、reason、evidence_ids 齐全"
+    evidence_required: "冲突对照表、人工否决记录"
+    on_fail: "冲突未处理不得定稿"
+    approval_required: true
+
+  - id: "S10_final_approval"
+    decision_id: "DT-02B-08"
+    action: "将复核结论提交人工审批，审批通过后才进入最终稿或对外交付。"
+    tool: "审批单/人工"
+    precondition: "关键结论均有证据与复核记录"
+    success_criteria: "审批单、最终稿、证据索引齐全"
+    evidence_required: "审批单、最终稿、证据索引"
+    on_fail: "未审批则停止"
+    approval_required: true
+
+  - id: "S11_archive_and_verify"
+    decision_id: "DT-01-04"
+    action: "生成脱敏副本、证据清单与哈希清单，核对公开包无个人信息。"
+    tool: "脱敏工具/哈希工具"
+    precondition: "最终稿与证据索引已确认"
+    success_criteria: "清单与文件一一对应，SHA-256 可复核"
+    evidence_required: "evidence_manifest.csv、hash_manifest.csv、脱敏副本"
+    on_fail: "脱敏不彻底或哈希不一致不发布"
+    approval_required: true
+
+  - id: "S12_close_or_escalate"
+    decision_id: "DT-02B-09"
+    action: "对证据不足、无法复现或权限不足的事项停止并升级，记录状态。"
+    tool: "人工 + 差异说明"
+    precondition: "复核或归档出现无法关闭项"
+    success_criteria: "状态为待核/退回/升级，不进入结论"
+    evidence_required: "差异说明、升级记录"
+    on_fail: "不做无证据结论"
+    approval_required: true
+
+stop_conditions:
+  - "任务无法分类为分支 A 或分支 B。"
+  - "涉及个人信息、账号、密钥且无法彻底脱敏。"
+  - "对外动作未审批，或审批被拒绝。"
+  - "无法定界、涉及生产改动或账号权限。"
+  - "关键数字无法回源，或复跑结果不一致且无差异说明。"
+  - "证据不足、无法复现或权限不足。"
+  - "脱敏不彻底、哈希不一致。"
+
+escalation:
+  owner: "human_owner"
+  require_approval: true
+  record_required:
+    - handoff_id
+    - from_role
+    - to_role
+    - objective
+    - findings
+    - evidence_ids
+    - risks
+    - next_action
+    - approval_required
+  conditions:
+    - "任务无法分类"
+    - "无法定界或需要生产改动/账号权限"
+    - "AI 建议与证据冲突且无法由当前复核人处理"
+    - "对外动作审批未通过"
+    - "证据不足、无法复现或脱敏失败"
+
+outputs:
+  - "任务分类与边界声明"
+  - "证据清单、哈希清单与脱敏副本"
+  - "复核记录、人工否决记录、审批单"
+  - "案例复盘与工作流执行记录"
+
+artifacts:
+  - "README.md"
+  - "01_案例_LedgerLens_AgentOps复盘.md"
+  - "02A_案例_数学周报_AI复核治理复盘.md"
+  - "02B_案例_APMCM_AI复核治理复盘.md"
+  - "03_可复现工作流_人类版.md"
+  - "04_可复现工作流_智能体版.yaml"
+  - "05_数字团队搭建SOP.md"
+  - "06_数字团队角色卡与交接协议.yaml"
+  - "07_行研场景迁移.md"
+  - "08_匿名化与证据说明.md"
+  - "09_相关作品与延伸阅读.md"
+  - "CHANGELOG.md"
+  - "evidence/README.md"
+  - "evidence/evidence_manifest.csv"
+  - "evidence/hash_manifest.csv"
+  - "evidence/redacted/chat_log_redacted.md"
+  - "evidence/redacted/ticket_record_redacted.md"
+  - "evidence/redacted/repro_02A/"
+  - "evidence/redacted/repro_02B/"
+
+references:
+  - case_id: "01"
+    evidence_ids:
+      - "E01-01"
+      - "E01-02"
+      - "E01-03"
+      - "E01-04"
+      - "E01-05"
+      - "E01-06"
+      - "E01-07"
+      - "E01-08"
+      - "E01-09"
+      - "E01-10"
+      - "E01-11"
+      - "E01-12"
+      - "E01-13"
+      - "E01-14"
+      - "E01-15"
+      - "E01-16"
+      - "E01-17"
+      - "E01-18"
+      - "E01-19"
+      - "E01-20"
+      - "E01-21"
+      - "E01-22"
+  - case_id: "02A"
+    evidence_ids:
+      - "E02A-01"
+      - "E02A-02"
+      - "E02A-03"
+  - case_id: "02B"
+    evidence_ids:
+      - "E02B-01"
+      - "E02B-02"
+      - "E02B-03"

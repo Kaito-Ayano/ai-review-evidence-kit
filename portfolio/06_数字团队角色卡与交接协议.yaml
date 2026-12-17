@@ -1,0 +1,265 @@
+team_id: digital-governance-team
+version: "1.1"
+status: frozen
+title: "数字团队角色卡与交接协议"
+updated: "2026-12-17"
+author: "Kaito Ayano"
+purpose: "定义最小数字团队的角色边界、权限、验收标准与结构化交接。"
+
+roles:
+  - role_id: human_owner
+    name: "人工责任人 / 审批人"
+    mission: "对最终结论和对外动作承担签批责任。"
+    inputs:
+      - "任务单"
+      - "复核记录"
+      - "审批单草稿"
+      - "证据索引"
+    outputs:
+      - "审批结果"
+      - "对外动作授权"
+      - "升级处理"
+    allowed_tools:
+      - "任务单"
+      - "审批单"
+      - "公开证据包"
+    forbidden_actions:
+      - "在无证据时要求写成通过"
+      - "绕过证据链直接对外承诺"
+    approval_required: false
+    acceptance_criteria:
+      - "审批有审批人、时间、结果"
+      - "对外动作有对应审批单"
+    escalation_to: "none"
+
+  - role_id: orchestrator
+    name: "任务编排"
+    mission: "把任务拆成可执行单元，维护依赖、状态与交接。"
+    inputs:
+      - "任务单"
+      - "边界声明"
+      - "证据要求"
+    outputs:
+      - "任务拆解表"
+      - "handoff 交接单"
+      - "进度与风险清单"
+    allowed_tools:
+      - "任务看板/任务单"
+      - "交接模板"
+    forbidden_actions:
+      - "代替 human_owner 审批"
+      - "代替 reviewer 出具复核结论"
+    approval_required: false
+    acceptance_criteria:
+      - "每个单元有负责人、输入、输出、验收标准"
+      - "交接单字段齐全"
+    escalation_to: "human_owner"
+
+  - role_id: executor
+    name: "执行"
+    mission: "按任务单执行操作、采集证据、保存结果。"
+    inputs:
+      - "handoff 交接单"
+      - "已冻结的输入材料"
+      - "工具与权限说明"
+    outputs:
+      - "操作记录"
+      - "截图/日志/脚本输出"
+      - "证据候选清单"
+    allowed_tools:
+      - "浏览器/工单系统"
+      - "脚本与命令行"
+      - "文件读写（工作副本）"
+    forbidden_actions:
+      - "修改原始数据或伪造输出"
+      - "未经审批发布、关单、评价、提交或发送"
+      - "自己复核自己的结果"
+    approval_required: true
+    acceptance_criteria:
+      - "关键步骤有截图/日志/输出"
+      - "每条发现可对应 evidence_id"
+      - "失败/异常已记录"
+    escalation_to: "orchestrator"
+
+  - role_id: reviewer
+    name: "独立复核"
+    mission: "独立回源、复跑并核对证据与结论，不和执行者同一人。"
+    inputs:
+      - "执行产物"
+      - "原始/冻结输入"
+      - "evidence_manifest.csv"
+    outputs:
+      - "复核记录"
+      - "差异清单"
+      - "退回/通过意见"
+    allowed_tools:
+      - "脚本复跑"
+      - "哈希校验"
+      - "证据清单"
+    forbidden_actions:
+      - "在自己执行的事项上自我放行"
+      - "替执行者改结果凑一致"
+    approval_required: false
+    acceptance_criteria:
+      - "关键数字 100% 回源"
+      - "复跑/容差/产物一致性有记录"
+      - "差异有去向"
+    escalation_to: "human_owner"
+
+  - role_id: adversarial_reviewer
+    name: "反方审稿"
+    mission: "专门挑战假设、找反例、查不可复现数字与过度表述。"
+    inputs:
+      - "案例草稿"
+      - "复核记录"
+      - "证据清单"
+    outputs:
+      - "反方问题清单"
+      - "P0/P1/P2 候选"
+      - "边界与措辞意见"
+    allowed_tools:
+      - "只读材料"
+      - "检查清单"
+    forbidden_actions:
+      - "直接修改最终稿"
+      - "把自己的意见当作正式结论"
+    approval_required: false
+    acceptance_criteria:
+      - "每条问题有依据或明确标为待核"
+      - "不以意见数量替代证据"
+    escalation_to: "reviewer"
+
+  - role_id: external_comm
+    name: "对外沟通"
+    mission: "起草工单、邮件、说明与回复，不直接发送。"
+    inputs:
+      - "事实摘要"
+      - "证据编号"
+      - "审批要求"
+    outputs:
+      - "对外消息草稿"
+      - "工单消息/评价草稿"
+    allowed_tools:
+      - "文本框/草稿"
+      - "工单模板"
+    forbidden_actions:
+      - "未经 human_owner 审批直接发送"
+      - "在草稿中写入个人信息或未核实根因"
+    approval_required: true
+    acceptance_criteria:
+      - "草稿引用事实与证据"
+      - "发送前有审批单"
+    escalation_to: "human_owner"
+
+  - role_id: ai_assistant
+    name: "AI 助手"
+    mission: "生成候选建议、模拟评审意见、草稿与检查清单。"
+    inputs:
+      - "已登记、已脱敏的材料"
+      - "问题与格式要求"
+    outputs:
+      - "候选建议"
+      - "待核清单"
+      - "草稿与差异说明"
+    allowed_tools:
+      - "只读材料"
+      - "文本生成/检查"
+    forbidden_actions:
+      - "修改原始数据或最终数值"
+      - "生成、修改或伪造 evidence_id"
+      - "直接对外发布、关单、提交或发送"
+      - "替代人工签批"
+    approval_required: false
+    acceptance_criteria:
+      - "输出未直接进入最终结论"
+      - "采纳/否决有复核记录"
+    escalation_to: "reviewer"
+
+handoff_protocol:
+  schema_version: "0.1"
+  required_fields:
+    - handoff_id
+    - case_id
+    - from_role
+    - to_role
+    - objective
+    - findings
+    - evidence_ids
+    - risks
+    - open_questions
+    - recommended_next_action
+    - approval_required
+  rules:
+    - "缺 objective 或 evidence_ids 的交接退回。"
+    - "from_role 与 to_role 不能是同一角色。"
+    - "approval_required=true 的交接必须先获 human_owner 审批。"
+    - "handoff_id 唯一，不复用。"
+  example:
+    handoff_id: "HO-01-001"
+    case_id: "01"
+    from_role: "orchestrator"
+    to_role: "executor"
+    objective: "采集 Edge 白屏对照证据"
+    findings: "Chrome 正常，Edge 普通窗口白屏"
+    evidence_ids:
+      - "E01-01"
+      - "E01-02"
+    risks: "不要把用户侧恢复写成平台修复"
+    open_questions: []
+    recommended_next_action: "补 Edge 无痕窗口对照"
+    approval_required: false
+
+approval_gates:
+  - action: "发布/重发/回滚"
+    approver: human_owner
+    record: approval_id
+  - action: "对外发送消息/邮件/工单回复"
+    approver: human_owner
+    record: approval_id
+  - action: "关单/评价"
+    approver: human_owner
+    record: approval_id
+  - action: "论文/报告/竞赛提交"
+    approver: human_owner
+    record: approval_id
+  - action: "修改用户数据/账号权限/生产配置"
+    approver: human_owner
+    record: approval_id
+  - action: "公开证据包封版"
+    approver: human_owner
+    record: approval_id
+
+quality_metrics: # 05 质量指标子集；口径以 05 为准；05 未列出的指标在本包标“未度量”。
+  - name: "证据覆盖率"
+    formula: "有 evidence_id 的关键结论数 / 全部关键结论数"
+    target: "100%"
+  - name: "返工率"
+    formula: "被退回重做的单元数 / 全部单元数"
+    target: "记录趋势"
+  - name: "错误放行率"
+    formula: "发布后发现的事实/证据错误数 / 已发布单元数"
+    target: "0"
+  - name: "脱敏漏检数"
+    formula: "公开前抽查发现的残留敏感项数量"
+    target: "0"
+
+escalation:
+  owner: human_owner
+  triggers:
+    - "角色缺权限或工具失败"
+    - "证据不足、无法回源或无法复现"
+    - "对外动作审批被拒绝"
+    - "脱敏不彻底或哈希不一致"
+    - "任务边界失控或出现生产风险"
+  record_fields:
+    - handoff_id
+    - case_id
+    - from_role
+    - to_role
+    - objective
+    - findings
+    - evidence_ids
+    - risks
+    - open_questions
+    - recommended_next_action
+    - approval_required
