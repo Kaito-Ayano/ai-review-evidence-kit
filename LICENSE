@@ -8,9 +8,11 @@ This is a source-available license. It is NOT an OSI-approved open-source licens
 
 (1) Anyone may read, download, print, and share the repository link. Short excerpts may be quoted with attribution to the author and a link to the source repository.
 
-(2) Recruiters and interviewers may read, download, print, discuss internally, and ask interview questions for the sole purpose of assessing the author's suitability for a role. This permission does not extend to collecting or reusing the work, its schemes, templates, processes, implementation details, or case materials for any other organizational or commercial purpose.
+(2) Recruiters and interviewers may read, download, print, discuss internally, and ask interview questions for the sole purpose of assessing the author's suitability for a role. This permission does not extend to collecting or reusing the work, its schemes, templates, processes, implementation details, or case materials.
 
-(3) Technical experts, researchers, teachers, and students may reproduce, run, modify, and adapt the workflows, templates, role cards, and code for personal study, teaching, or non-commercial research, provided that the copyright notice and source link are retained and the attribution "Based on \"AI 给了答案，谁来签字？\" by Kaito Ayano, https://github.com/Kaito-Ayano/ai-review-evidence-kit" is included. The attribution must not be removed or altered.
+(3) Technical experts, researchers, teachers, and students may reproduce, run, modify, and adapt the workflows, templates, role cards, and code for personal study, teaching, or non-commercial research, provided that the copyright notice and source link are retained and the following attribution is included:
+Based on "AI 给了答案，谁来签字？" by Kaito Ayano, https://github.com/Kaito-Ayano/ai-review-evidence-kit
+The attribution must not be removed or altered.
 
 2. Prohibited uses (without the author's prior written permission)
 

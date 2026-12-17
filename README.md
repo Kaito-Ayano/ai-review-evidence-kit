@@ -12,7 +12,7 @@
 | 给人照着做的工作手册 | `portfolio/03_可复现工作流_人类版.md` | 6 步主流程 + 2 条场景分支 + 5 道防幻觉闸 + 复核/否决/审批/工单模板 |
 | 数字团队角色卡与交接协议 | `portfolio/05_数字团队搭建SOP.md`、`portfolio/06_数字团队角色卡与交接协议.yaml` | 定义谁执行、谁复核、谁审批；交接缺 `objective` 或 `evidence_id` 不放行 |
 | 行研 / 研究 Claim 回源模板 | `portfolio/07_行研场景迁移.md` | 来源分级、Claim 表、双源核验、反方审稿、人工签批 |
-| 可核对的脱敏证据包 | `portfolio/08_匿名化与证据说明.md`、`portfolio/evidence/` | 28 条 `evidence_id`、239 个文件哈希、脱敏截图与复跑记录，可随机抽查 |
+| 可核对的脱敏证据包 | `portfolio/08_匿名化与证据说明.md`、`portfolio/evidence/` | 29 条 `evidence_id`、240 个文件哈希、脱敏截图与复跑记录，可随机抽查 |
 
 **给智能体使用者的最短路径**：把 `04` 的 YAML 作为流程约束交给智能体；用 `06` 分配角色；要求每次输出带 `decision_id`、`evidence_id`、`approval_required`。没有 `evidence_id` 的结论只能停在“待核”，对外发布 / 发送 / 提交必须人工签批。
 
@@ -37,7 +37,7 @@
 - 想看全貌：打开 [`portfolio/README.md`](portfolio/README.md)，继续读“三张案例卡片”与“和财务 / 审计 / 数据分析岗位的关系”
 - 想直接用：打开 [`portfolio/04_可复现工作流_智能体版.yaml`](portfolio/04_可复现工作流_智能体版.yaml) 与 [`portfolio/06_数字团队角色卡与交接协议.yaml`](portfolio/06_数字团队角色卡与交接协议.yaml)
 - 想核对：打开 [`portfolio/evidence/evidence_manifest.csv`](portfolio/evidence/evidence_manifest.csv) 与 [`portfolio/evidence/hash_manifest.csv`](portfolio/evidence/hash_manifest.csv)
-- 想看博客版：打开 [`blog/index.html`](blog/index.html)（`blog/assets/` 需与它同级）
+- 想看博客版：打开 [`docs/index.html`](docs/index.html)（`docs/assets/` 需与它同级）
 
 ## 仓库结构
 
@@ -45,7 +45,7 @@
 ai-review-evidence-kit/
 ├── README.md                 # 本文件
 ├── LICENSE                   # Source-Available 非商业许可 1.0（非开源）
-├── blog/                     # 博客版预览（index.html + assets，含脱敏证书图）
+├── docs/                     # 博客版展示页（GitHub Pages 来源；index.html + assets，含脱敏证书图）
 └── portfolio/                # 案例复盘公开版 v1.1（241 文件，含证据与哈希清单）
 ```
 

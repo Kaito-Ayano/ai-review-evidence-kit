@@ -1,4 +1,4 @@
-# 博客版预览
+# GitHub Pages 展示页（博客版）
 
 打开 `index.html` 即可阅读（`assets/` 需与 `index.html` 保持同级）。本目录为案例复盘 v1.1 的博客化预览，内容口径与 [`../portfolio/`](../portfolio/README.md) 一致。
 
